@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber-neon">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-99KbtCNq2TmF+i0Xjdd5qpor3d045Tv/MLmsGmUzlgY=' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PacketVision – Secured Live Network Packet Monitoring System</title>
+  <meta name="description" content="PacketVision is a secured real-time network packet monitoring, deep packet inspection, and threat detection dashboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    /* =========================================================================
+       Theme Definitions (Switchable via data-theme)
+       ========================================================================= */
+    :root,
+    [data-theme="cyber-neon"] {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #0f1523;
+      --bg-panel: #111827;
+      --bg-terminal: #070b12;
+      --accent: #00ff9c;
+      --accent-dim: rgba(0, 255, 156, 0.14);
+      --accent-2: #22d3ee;
+      --accent-2-dim: rgba(34, 211, 238, 0.14);
+      --danger: #ff4d4d;
+      --danger-dim: rgba(255, 77, 77, 0.16);
+      --warn: #fbbf24;
+      --warn-dim: rgba(251, 191, 36, 0.15);
+    }
+
+    [data-theme="midnight-soc"] {
+      --bg-primary: #070913;
+      --bg-secondary: #0d1224;
+      --bg-panel: #11182f;
+      --bg-terminal: #05070e;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.15);
+      --accent-2: #a78bfa;
+      --accent-2-dim: rgba(167, 139, 250, 0.15);
+      --danger: #fb7185;
+      --danger-dim: rgba(251, 113, 133, 0.16);
+      --warn: #facc15;
+      --warn-dim: rgba(250, 204, 21, 0.15);
+    }
+
+    [data-theme="emerald-matrix"] {
+      --bg-primary: #040a06;
+      --bg-secondary: #08140c;
+      --bg-panel: #0c1b11;
+      --bg-terminal: #020604;
+      --accent: #22c55e;
+      --accent-dim: rgba(34, 197, 94, 0.16);
+      --accent-2: #86efac;
+      --accent-2-dim: rgba(134, 239, 172, 0.14);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.16);
+      --warn: #eab308;
+      --warn-dim: rgba(234, 179, 8, 0.15);
+    }
+
+    [data-theme="crimson-defense"] {
+      --bg-primary: #0e090d;
+      --bg-secondary: #170f16;
+      --bg-panel: #1e141d;
+      --bg-terminal: #090508;
+      --accent: #fb7185;
+      --accent-dim: rgba(251, 113, 133, 0.16);
+      --accent-2: #f59e0b;
+      --accent-2-dim: rgba(245, 158, 11, 0.15);
+      --danger: #ff3b3b;
+      --danger-dim: rgba(255, 59, 59, 0.18);
+      --warn: #fcd34d;
+      --warn-dim: rgba(252, 211, 77, 0.15);
+    }
+
+    :root {
+      --proto-tcp: #22d3ee;
+      --proto-udp: #00ff9c;
+      --proto-icmp: #fbbf24;
+      --proto-dns: #c084fc;
+      --proto-http: #60a5fa;
+      --proto-arp: #f472b6;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: rgba(148, 163, 184, 0.15);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 220ms ease;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    .container { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+    .mono { font-family: var(--font-mono); }
+
+    /* Sections */
+    .section { padding: 80px 0; position: relative; }
+    .section-alt {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.32), rgba(10, 14, 23, 0.85));
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .section-header {
+      margin-bottom: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .section-title { font-size: clamp(1.6rem, 2.8vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; }
+    .section-sub { color: var(--text-secondary); max-width: 650px; margin-top: 6px; font-size: 0.96rem; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10, 14, 23, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .navbar.scrolled { border-bottom-color: var(--accent-2); box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 14px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.12rem; }
+    .brand-accent { color: var(--accent-2); }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 10px var(--accent);
+      position: relative; flex-shrink: 0;
+    }
+    .pulse-dot::after {
+      content: ''; position: absolute; inset: -4px; border-radius: 50%;
+      border: 1.5px solid var(--accent); animation: pulse 2s infinite ease-out;
+    }
+    @keyframes pulse { 0% { transform: scale(0.85); opacity: 0.9; } 80%,100% { transform: scale(1.9); opacity: 0; } }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em;
+      background: var(--warn-dim); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .pill.live { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+    .pill.danger { background: var(--danger-dim); color: var(--danger); border-color: var(--danger); }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+    .nav-links a {
+      padding: 7px 11px; border-radius: var(--radius-sm);
+      font-size: 0.88rem; font-weight: 500; color: var(--text-secondary);
+      transition: 150ms ease;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+    .nav-links a.active { color: var(--accent); }
+    .nav-toggle {
+      display: none; background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      padding: 7px 10px; border-radius: var(--radius-sm); cursor: pointer;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; border: 1px solid transparent; transition: 150ms ease;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
+    .btn-xs { padding: 4px 9px; font-size: 0.74rem; }
+    .btn-primary { background: var(--accent); color: #04100d; box-shadow: 0 0 20px var(--accent-dim); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-secondary { background: var(--bg-panel); border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent-2); color: var(--accent-2); }
+    .btn-danger { background: var(--danger-dim); color: var(--danger); border-color: rgba(255, 77, 77, 0.4); }
+    .btn-danger.active { background: var(--danger); color: #fff; animation: atk 1.4s infinite; }
+    @keyframes atk { 0%,100% { box-shadow: 0 0 10px var(--danger-dim); } 50% { box-shadow: 0 0 24px var(--danger); } }
+    .btn-shield { background: var(--bg-terminal); border-color: var(--accent); color: var(--accent); }
+    .btn-privacy.active { background: var(--accent-2-dim); color: var(--accent-2); border-color: var(--accent-2); }
+
+    .control-input, .control-select {
+      background: var(--bg-terminal); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 7px 11px; font-size: 0.82rem;
+    }
+    .control-input { min-width: 210px; font-family: var(--font-mono); }
+    .control-input:focus, .control-select:focus { border-color: var(--accent-2); }
+
+    /* Hero */
+    .hero {
+      position: relative; padding: 88px 0 78px; overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+      background:
+        radial-gradient(circle at 20% 20%, var(--accent-dim), transparent 45%),
+        radial-gradient(circle at 80% 30%, var(--accent-2-dim), transparent 45%),
+        var(--bg-primary);
+    }
+    #heroCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.65; }
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148,163,184,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 820px; margin: 0 auto; text-align: center; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(17,24,39,0.85); border: 1px solid var(--accent); font-family: var(--font-mono);
+      font-size: 0.78rem; color: var(--accent); margin-bottom: 20px;
+    }
+    .hero-title { font-size: clamp(2.2rem, 5vw, 3.7rem); font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
+    .hero-title .grad {
+      background: linear-gradient(95deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-tagline { font-family: var(--font-mono); font-size: clamp(1rem, 2vw, 1.3rem); color: var(--accent-2); margin-bottom: 14px; }
+    .hero-desc { color: var(--text-secondary); max-width: 640px; margin: 0 auto 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .hero-terminal {
+      margin: 40px auto 0; max-width: 780px; background: var(--bg-terminal);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-md); text-align: left; overflow: hidden;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.5);
+    }
+    .term-bar {
+      display: flex; align-items: center; justify-content: space-between; padding: 8px 14px;
+      background: var(--bg-panel); border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary);
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots span { width: 9px; height: 9px; border-radius: 50%; }
+    .term-dots span:nth-child(1) { background: #ff5f56; }
+    .term-dots span:nth-child(2) { background: #ffbd2e; }
+    .term-dots span:nth-child(3) { background: #27c93f; }
+    .term-body { padding: 14px 16px; font-family: var(--font-mono); font-size: 0.79rem; overflow-x: auto; white-space: nowrap; }
+
+    /* Dashboard */
+    .monitor-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .status-box {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+      border-radius: var(--radius-sm); background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 0.77rem;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .status-dot.paused { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 16px 18px; position: relative; overflow: hidden;
+    }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent-2); }
+    .stat-card.green::before { background: var(--accent); }
+    .stat-card.warn::before { background: var(--warn); }
+    .stat-card.danger::before { background: var(--danger); }
+    .stat-label { font-size: 0.76rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; display: flex; justify-content: space-between; }
+    .stat-val { font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700; margin-top: 6px; }
+    .stat-meta { font-family: var(--font-mono); font-size: 0.73rem; color: var(--text-muted); margin-top: 4px; }
+
+    .bar-row {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 12px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mode-switch {
+      display: inline-flex; background: var(--bg-terminal); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 3px; gap: 3px;
+    }
+    .mode-btn {
+      background: transparent; border: none; color: var(--text-secondary);
+      padding: 5px 11px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--accent-2-dim); color: var(--accent-2); }
+    .mode-btn.active.live { background: var(--accent-dim); color: var(--accent); }
+
+    .chip {
+      background: var(--bg-terminal); border: 1px solid var(--border-subtle); color: var(--text-secondary);
+      padding: 4px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.73rem; cursor: pointer;
+    }
+    .chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; margin-bottom: 16px; }
+    .panel {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .panel-head {
+      padding: 11px 15px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .panel-title { font-size: 0.88rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .badge { font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+
+    .table-scroll { height: 420px; overflow: auto; background: var(--bg-terminal); }
+    .pkt-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.78rem; text-align: left; }
+    .pkt-table th {
+      position: sticky; top: 0; z-index: 5; background: var(--bg-secondary); color: var(--text-secondary);
+      font-size: 0.72rem; text-transform: uppercase; padding: 9px 11px; border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+    }
+    .pkt-table tbody tr { border-bottom: 1px solid rgba(148,163,184,0.07); cursor: pointer; }
+    .pkt-table tbody tr:hover { background: var(--accent-2-dim); }
+    .pkt-table tbody tr.selected { background: var(--accent-dim); }
+    .pkt-table tbody tr.suspicious { background: var(--danger-dim); }
+    .pkt-table td { padding: 7px 11px; white-space: nowrap; }
+    .pkt-table td.info { max-width: 320px; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); }
+    .pkt-table td.muted { color: var(--text-secondary); }
+
+    .proto { display: inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.71rem; border: 1px solid transparent; }
+    .proto-TCP { color: var(--proto-tcp); background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.3); }
+    .proto-UDP { color: var(--proto-udp); background: rgba(0,255,156,0.12); border-color: rgba(0,255,156,0.3); }
+    .proto-ICMP { color: var(--proto-icmp); background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.3); }
+    .proto-DNS { color: var(--proto-dns); background: rgba(192,132,252,0.12); border-color: rgba(192,132,252,0.3); }
+    .proto-HTTP, .proto-HTTPS { color: var(--proto-http); background: rgba(96,165,250,0.12); border-color: rgba(96,165,250,0.3); }
+    .proto-ARP { color: var(--proto-arp); background: rgba(244,114,182,0.12); border-color: rgba(244,114,182,0.3); }
+
+    .empty-msg { padding: 42px 16px; text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.84rem; }
+
+    .alerts-list { height: 420px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-terminal); }
+    .alert-card {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle); border-left: 3px solid var(--warn);
+      border-radius: var(--radius-sm); padding: 9px 11px; font-size: 0.8rem;
+    }
+    .alert-card.High { border-left-color: var(--danger); }
+    .alert-card.Low { border-left-color: var(--accent-2); }
+    .alert-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .sev { font-family: var(--font-mono); font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .sev.High { background: var(--danger-dim); color: var(--danger); }
+    .sev.Medium { background: var(--warn-dim); color: var(--warn); }
+    .sev.Low { background: var(--accent-2-dim); color: var(--accent-2); }
+
+    .charts-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.1fr; gap: 16px; }
+    .chart-box { padding: 14px; height: 250px; position: relative; }
+    .chart-box canvas { width: 100% !important; height: 100% !important; }
+
+    /* Features, Architecture, Tech, About, Footer */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature-card {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 22px; display: flex; flex-direction: column; gap: 11px;
+      transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .feature-card:hover { transform: translateY(-2px); border-color: var(--accent-2); box-shadow: 0 10px 26px rgba(0,0,0,0.32); }
+    .f-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .f-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-sm);
+      background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .f-stat {
+      font-family: var(--font-mono); font-size: 0.71rem; color: var(--text-secondary);
+      padding: 3px 8px; border-radius: 999px; background: var(--bg-terminal); border: 1px solid var(--border-subtle);
+    }
+    .feature-card p { font-size: 0.89rem; color: var(--text-secondary); flex: 1; }
+    .f-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+
+    .arch-flow { display: flex; align-items: stretch; gap: 10px; }
+    .arch-stage {
+      flex: 1; background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 18px 15px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .arch-stage:hover { border-color: var(--accent); }
+    .arch-num { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; color: var(--accent); background: var(--accent-dim); padding: 2px 8px; border-radius: 999px; align-self: flex-start; }
+    .arch-stage p { font-size: 0.85rem; color: var(--text-secondary); }
+    .arch-arrow { display: flex; align-items: center; justify-content: center; color: var(--accent-2); font-family: var(--font-mono); font-size: 1.2rem; }
+
+    .tech-list { display: flex; flex-wrap: wrap; gap: 11px; }
+    .tech-badge {
+      display: inline-flex; align-items: center; gap: 9px; padding: 11px 16px;
+      background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      font-family: var(--font-mono); font-size: 0.88rem;
+    }
+    .tech-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+    .about-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    .about-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 24px; }
+    .about-card h3 { color: var(--accent-2); margin-bottom: 10px; }
+    .about-card p, .about-list li { color: var(--text-secondary); font-size: 0.92rem; }
+    .about-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .about-list li::before { content: '▹ '; color: var(--accent); font-family: var(--font-mono); font-weight: 700; }
+    .dev-banner {
+      margin-top: 18px; padding: 15px 18px; background: var(--bg-terminal);
+      border: 1px solid var(--accent); border-radius: var(--radius-md);
+      font-family: var(--font-mono); font-size: 0.88rem; color: var(--accent);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
+
+    .footer { border-top: 1px solid var(--border-subtle); background: var(--bg-terminal); padding: 32px 0; }
+    .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 16px; list-style: none; font-size: 0.86rem; color: var(--text-secondary); }
+    .footer-links a:hover { color: var(--accent-2); }
+    .footer-note { border-top: 1px solid var(--border-subtle); padding-top: 14px; font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+    /* Modals & Lock Overlay */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 200; background: rgba(3, 6, 12, 0.82);
+      backdrop-filter: blur(6px); display: none; justify-content: flex-end;
+    }
+    .backdrop.open { display: flex; }
+    .backdrop.center { align-items: center; justify-content: center; padding: 20px; }
+    .drawer {
+      width: 100%; max-width: 610px; height: 100%; background: var(--bg-panel);
+      border-left: 1px solid var(--border-strong); display: flex; flex-direction: column;
+    }
+    .modal-box {
+      width: 100%; max-width: 560px; background: var(--bg-panel);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow: hidden;
+    }
+    .modal-head {
+      padding: 15px 18px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; max-height: 82vh; }
+    .layer { background: var(--bg-terminal); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+    .layer-head { padding: 8px 12px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600; color: var(--accent-2); }
+    .kv { padding: 10px 12px; display: grid; grid-template-columns: 150px 1fr; gap: 5px 10px; font-family: var(--font-mono); font-size: 0.76rem; }
+    .kv dt { color: var(--text-muted); }
+    .kv dd { word-break: break-all; }
+    .hex-dump { padding: 11px 12px; font-family: var(--font-mono); font-size: 0.73rem; line-height: 1.6; overflow-x: auto; white-space: pre; }
+    .audit-log { max-height: 210px; overflow-y: auto; padding: 10px 12px; font-family: var(--font-mono); font-size: 0.73rem; display: flex; flex-direction: column; gap: 6px; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 300;
+      background: var(--bg-panel); border: 1px solid var(--accent); color: var(--text-primary);
+      padding: 10px 15px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.8rem;
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: 200ms ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+      .alerts-list { height: 240px; }
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+      .charts-grid > .panel:first-child { grid-column: 1 / -1; }
+      .arch-flow { flex-direction: column; }
+      .arch-arrow { transform: rotate(90deg); }
+    }
+    @media (max-width: 860px) {
+      .stats-grid, .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .nav-toggle { display: inline-flex; }
+      .nav-links {
+        position: absolute; top: 66px; left: 0; right: 0; background: var(--bg-primary);
+        border-bottom: 1px solid var(--border-strong); flex-direction: column; align-items: stretch; padding: 12px 20px; display: none;
+      }
+      .nav-links.open { display: flex; }
+      .stats-grid, .features-grid, .charts-grid { grid-template-columns: 1fr; }
+      .control-input { min-width: 100%; }
+      .kv { grid-template-columns: 1fr; }
+    }
+  
+    /* ===== v2 additions ===== */
+    .navbar { background: color-mix(in srgb, var(--bg-primary) 88%, transparent); }
+    body.is-locked main, body.is-locked header, body.is-locked footer { filter: blur(14px) saturate(0.6); pointer-events: none; user-select: none; }
+    .btn-danger.active { background: var(--danger); color: #1a0505; }
+
+    /* Module cards: live readouts */
+    .f-live { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-2); }
+    .f-out { font-family: var(--font-mono); font-size: 0.73rem; color: var(--text-muted); min-height: 18px; border-top: 1px dashed var(--border-subtle); padding-top: 8px; margin-top: auto; }
+    .f-out.ok { color: var(--accent); }
+    .f-out.bad { color: var(--warn); }
+    .f-select { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary); }
+    .f-check { display: inline-flex; align-items: center; gap: 7px; font-size: 0.78rem; color: var(--text-secondary); cursor: pointer; }
+    .f-check input { accent-color: var(--accent); width: 15px; height: 15px; }
+    .proto-bars { display: grid; grid-template-columns: 52px 1fr 44px; gap: 4px 8px; align-items: center; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary); }
+    .proto-bars .bar { height: 6px; border-radius: 3px; background: var(--bg-terminal); overflow: hidden; }
+    .proto-bars .bar > i { display: block; height: 100%; width: 0; background: var(--accent-2); transition: width 400ms ease; }
+    .meter { height: 10px; border-radius: 5px; background: var(--bg-terminal); border: 1px solid var(--border-subtle); overflow: hidden; }
+    .meter > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 400ms ease, background-color 400ms ease; }
+    .meter.elevated > i { background: var(--warn); }
+    .meter.critical > i { background: var(--danger); }
+    .meter-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 5px; }
+    .block-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); }
+    .chip.blocked { border-color: var(--danger); color: var(--danger); background: var(--danger-dim); }
+
+    .alert-card[role="button"] { cursor: pointer; }
+    .alert-card[role="button"]:hover { border-color: var(--accent-2); }
+    .alert-card .alert-link { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-2); margin-top: 4px; }
+
+    .drawer-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-secondary); }
+    .flagbits { display: flex; gap: 4px; padding: 10px 12px; flex-wrap: wrap; }
+    .flagbits span { font-family: var(--font-mono); font-size: 0.68rem; padding: 3px 7px; border-radius: 4px; border: 1px solid var(--border-subtle); color: var(--text-muted); }
+    .flagbits span.on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+    .verdict-bad { color: var(--danger); font-weight: 700; }
+    .verdict-ok { color: var(--accent); }
+
+    /* Architecture explorer */
+    .arch-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .arch-tabs { display: inline-flex; gap: 3px; padding: 3px; background: var(--bg-terminal); border: 1px solid var(--border-subtle); border-radius: 999px; }
+    .arch-tab { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; color: var(--text-secondary); background: transparent; border: 0; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+    .arch-tab:hover { color: var(--text-primary); }
+    .arch-tab[aria-selected="true"] { background: var(--accent-dim); color: var(--accent); }
+    .arch-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .arch-zone { --zone: var(--accent); position: relative; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-top: 2px solid var(--zone); border-radius: 14px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+    .arch-zone.cyan { --zone: var(--accent-2); }
+    .arch-zone.warn { --zone: var(--warn); }
+    .arch-zone:not(:last-child)::after { content: '▸'; position: absolute; right: -17px; top: 50%; color: var(--zone); font-size: 1.3rem; }
+    .arch-zone-head { display: flex; flex-direction: column; margin-bottom: 8px; }
+    .arch-zone-head strong { color: var(--zone); font-size: 0.9rem; }
+    .arch-zone-head span { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
+    .arch-node { text-align: left; width: 100%; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 11px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; color: inherit; transition: border-color 150ms ease, background-color 150ms ease; }
+    .arch-node:hover { border-color: var(--zone); }
+    .arch-node[aria-pressed="true"] { border-color: var(--zone); background: color-mix(in srgb, var(--zone) 10%, var(--bg-panel)); }
+    .arch-node.trace { box-shadow: 0 0 0 2px var(--zone), 0 0 18px color-mix(in srgb, var(--zone) 45%, transparent); }
+    .arch-node b { font-size: 0.9rem; }
+    .arch-node small { color: var(--text-secondary); font-size: 0.76rem; line-height: 1.4; }
+    .arch-node .metric { font-family: var(--font-mono); font-size: 0.7rem; color: var(--zone); margin-top: 2px; }
+    .arch-link { text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.72rem; line-height: 1; }
+    .arch-detail { margin-top: 18px; background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 18px; }
+    .arch-detail h3 { margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .arch-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+    .arch-detail-grid dt { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); margin-bottom: 2px; }
+    .arch-detail-grid dd { font-size: 0.86rem; color: var(--text-secondary); }
+    .arch-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+    .arch-step { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); }
+    .arch-table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+    .arch-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 640px; }
+    .arch-table th { text-align: left; font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-2); padding: 10px 12px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-subtle); }
+    .arch-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); vertical-align: top; }
+    .arch-table td:first-child { color: var(--text-primary); font-weight: 600; }
+    .arch-table tr:last-child td { border-bottom: 0; }
+    .tag { font-family: var(--font-mono); font-size: 0.68rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); white-space: nowrap; }
+    .tag.here { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+    .tag.server { color: var(--warn); border-color: var(--warn); background: var(--warn-dim); }
+    .lock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lock-hint { font-size: 0.78rem; color: var(--text-muted); }
+
+    @media (max-width: 1100px) {
+      .arch-board { grid-template-columns: 1fr; }
+      .arch-zone:not(:last-child)::after { content: '▾'; right: auto; left: 50%; top: auto; bottom: -22px; }
+      .arch-detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .nav-inner { gap: 8px; }
+      .brand .pill { display: none; }
+      .nav-right { gap: 6px; min-width: 0; }
+      #themeSelect { max-width: 104px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Packet<span class="brand-accent">Vision</span></span>
+        <span class="pill" id="navModePill">Demo Mode</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="#monitor">Live Monitor</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-right">
+        <label for="themeSelect" class="sr-only">Select Color Theme</label>
+        <select id="themeSelect" class="control-select" title="Switch Dashboard Theme" style="padding:5px 8px;font-size:0.76rem;">
+          <option value="cyber-neon">Theme: Cyber Neon</option>
+          <option value="midnight-soc">Theme: Midnight SOC</option>
+          <option value="emerald-matrix">Theme: Emerald Matrix</option>
+          <option value="crimson-defense">Theme: Crimson Defense</option>
+        </select>
+        <button type="button" class="btn btn-secondary btn-xs" id="btnLockScreen" title="Lock console with a PIN (PBKDF2)">Lock</button>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Hero -->
+    <section class="hero" id="home">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <div class="hero-badge"><span class="pulse-dot"></span><span>SECURED CYBERSECURITY SOC DASHBOARD // SINGLE-FILE EDITION</span></div>
+        <h1 class="hero-title"><span class="grad">PacketVision</span><br />Live Network Packet Monitoring</h1>
+        <p class="hero-tagline">&gt; See every packet. Catch every threat._</p>
+        <p class="hero-desc">Real-time packet inspection, multi-layer protocol decoding, heuristic threat scoring, privacy masking, and PBKDF2 session lock—all inside one self-contained web dashboard.</p>
+        <div class="hero-actions">
+          <a href="#monitor" class="btn btn-primary" id="heroLaunchBtn">▶ Launch Live Demo</a>
+          <a href="#architecture" class="btn btn-secondary">View Architecture</a>
+        </div>
+        <div class="hero-terminal">
+          <div class="term-bar">
+            <div class="term-dots"><span></span><span></span><span></span></div>
+            <span>packetvision-sec :: demo-sensor</span>
+            <span style="color:var(--accent);">ARMED</span>
+          </div>
+          <div class="term-body">
+            <div style="color:var(--accent-2);">[19:34:02.104] TCP   192.168.1.42:54118 → 172.217.14.206:443  Len=1420 [PSH, ACK]</div>
+            <div style="color:var(--accent);">[19:34:02.219] DNS   192.168.1.18:61032 → 8.8.8.8:53          Len=74   Query A api.github.com</div>
+            <div style="color:var(--warn);">[19:34:02.411] ICMP  192.168.1.105      → 1.1.1.1             Len=98   Echo request</div>
+            <div style="color:var(--danger);">[SHIELD::ON]   XSS Escaping + CSV Injection Guard + Privacy Mask + PBKDF2 Lock + CSP Ready</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Live Monitor Dashboard -->
+    <section class="section" id="monitor">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow"><span class="pulse-dot"></span><span>Live Telemetry &amp; Security Engine</span></div>
+            <h2 class="section-title">Live Monitor Dashboard</h2>
+            <p class="section-sub">Monitor live frames, inspect layer headers &amp; hex dumps, switch themes, mask sensitive IPs, or trigger an attack simulation.</p>
+          </div>
+          <div class="monitor-status">
+            <span class="pill" id="monitorModePill">Demo Mode: Simulated Traffic</span>
+            <span class="pill" id="riskPill">Risk: LOW</span>
+            <div class="status-box" aria-live="polite">
+              <span class="status-dot" id="captureStatusDot"></span>
+              <span id="captureStatusText">CAPTURING (eth0-sim)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 4 Stat Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Packets <span>#</span></div>
+            <div class="stat-val" id="statTotalPackets">0</div>
+            <div class="stat-meta" id="statBufferMeta">Buffer: 0 / 1,000</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Packets / sec <span>PPS</span></div>
+            <div class="stat-val" id="statPps">0</div>
+            <div class="stat-meta" id="statPpsPeak">Peak: 0 pps</div>
+          </div>
+          <div class="stat-card warn">
+            <div class="stat-label">Bandwidth <span>KB/s</span></div>
+            <div class="stat-val" id="statBandwidth">0.0</div>
+            <div class="stat-meta" id="statTotalBytes">Total: 0.0 KB</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-label">Active Alerts <span>!</span></div>
+            <div class="stat-val" id="statAlerts">0</div>
+            <div class="stat-meta" id="statAlertMode">Mode: Baseline Monitor</div>
+          </div>
+        </div>
+
+        <!-- Security & Mode Toolbar -->
+        <div class="bar-row">
+          <div class="ctrl-group">
+            <div class="mode-switch" id="modeSwitchWrap">
+              <button type="button" class="mode-btn active" id="modeDemoBtn">Demo Mode</button>
+              <button type="button" class="mode-btn" id="modeLiveBtn">Live NIC (Backend)</button>
+            </div>
+            <select id="ifaceSelect" class="control-select" disabled title="Requires optional server.py"><option value="">Default Interface</option></select>
+            <input type="text" id="bpfInput" class="control-input" style="min-width:170px;" placeholder="BPF filter (e.g. tcp)" disabled />
+          </div>
+          <div class="ctrl-group">
+            <button type="button" class="btn btn-secondary btn-sm btn-privacy" id="btnPrivacyMask" aria-pressed="false">Privacy Mask: OFF</button>
+            <button type="button" class="btn btn-sm btn-shield" id="btnSecurityStatus">Security Shield</button>
+          </div>
+        </div>
+
+        <!-- Capture & Filter Controls -->
+        <div class="bar-row">
+          <div class="ctrl-group">
+            <button type="button" class="btn btn-primary btn-sm" id="btnStart">Start</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnPause">Pause</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnClear">Clear</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnAttack" aria-pressed="false">Simulate Attack</button>
+          </div>
+          <div class="ctrl-group">
+            <button type="button" class="chip active" data-chip="ALL">All</button>
+            <button type="button" class="chip" data-chip="SUSPICIOUS">Suspicious Only</button>
+            <button type="button" class="chip" data-chip="SYN">TCP SYN</button>
+            <select id="protocolFilter" class="control-select" aria-label="Filter by protocol">
+              <option value="ALL">All Protocols</option>
+              <option value="TCP">TCP</option>
+              <option value="UDP">UDP</option>
+              <option value="ICMP">ICMP</option>
+              <option value="DNS">DNS</option>
+              <option value="HTTP">HTTP</option>
+              <option value="HTTPS">HTTPS</option>
+              <option value="ARP">ARP</option>
+            </select>
+            <input type="search" id="searchFilter" class="control-input" placeholder="Search IP, port, or info..." aria-label="Search IP or keyword" />
+          </div>
+        </div>
+
+        <!-- Packet Table + Alerts Feed -->
+        <div class="workspace">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title"><span>Captured Packet Stream</span><span class="badge" id="visibleRowCount">0 / 100</span></div>
+              <div class="ctrl-group">
+                <button type="button" class="btn btn-secondary btn-xs" id="btnQuickCsv">Export CSV</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnQuickJson">Export JSON</button>
+              </div>
+            </div>
+            <div class="table-scroll" id="tableScroll">
+              <table class="pkt-table" aria-label="Live Network Packets">
+                <thead><tr><th>No.</th><th>Time</th><th>Source IP</th><th>Destination IP</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead>
+                <tbody id="packetTableBody"></tbody>
+              </table>
+              <div class="empty-msg" id="tableEmptyState" hidden>No packets match the active filter.</div>
+            </div>
+          </div>
+
+          <aside class="panel" aria-label="Security Alerts Feed">
+            <div class="panel-head">
+              <div class="panel-title"><span>Threat Alerts</span><span class="badge" id="alertFeedCount">0</span></div>
+              <button type="button" class="btn btn-secondary btn-xs" id="btnClearAlerts">Reset</button>
+            </div>
+            <div class="alerts-list" id="alertsList" aria-live="polite"></div>
+          </aside>
+        </div>
+
+        <!-- 3 Charts -->
+        <div class="charts-grid" id="chartsSection">
+          <div class="panel"><div class="panel-head"><span class="panel-title">Packets / sec (Last 60s)</span></div><div class="chart-box"><canvas id="ppsChart"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Protocol Distribution</span></div><div class="chart-box"><canvas id="protocolChart"></canvas></div></div>
+          <div class="panel"><div class="panel-head"><span class="panel-title">Top 5 Talkers (Source IPs)</span></div><div class="chart-box"><canvas id="talkersChart"></canvas></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Features -->
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="eyebrow">Core Capabilities</div>
+            <h2 class="section-title">Built for Visibility &amp; Security</h2>
+          </div>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card" id="modCapture">
+            <div class="f-head">
+              <div class="f-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+              <span class="f-stat" id="modCapStat">CAPTURING</span>
+            </div>
+            <h3>Real-time Capture</h3>
+            <p>High-throughput frame ingestion with DOM row capping (100 rows) and requestAnimationFrame batching.</p>
+            <div class="f-live" id="capRate">0 pps · 0.0 KB/s</div>
+            <div class="f-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnModToggleCap">Pause Capture</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnModJumpStream">View Stream</button>
+              <label class="f-select">Speed
+                <select id="speedSelect" class="control-select" style="padding:4px 6px;font-size:0.74rem;">
+                  <option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option>
+                </select>
+              </label>
+            </div>
+            <div class="f-out" id="outCap" aria-live="polite"></div>
+          </article>
+
+          <article class="feature-card" id="modDpi">
+            <div class="f-head">
+              <div class="f-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+              <span class="f-stat" id="modDpiStat">0 frames</span>
+            </div>
+            <h3>Deep Packet Inspection</h3>
+            <p>Ethernet MACs, IPv4 LAN/WAN routing, TCP flag bits &amp; sequence numbers, synchronized Hex/ASCII dump, and a threat verdict per frame.</p>
+            <div class="f-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnModInspectLatest">Inspect Latest</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnModInspectThreat">Inspect Threat</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnModInspectSelected">Inspect Selected</button>
+            </div>
+            <div class="f-out" id="outDpi" aria-live="polite">Tip: use ← → inside the drawer to step through frames.</div>
+          </article>
+
+          <article class="feature-card" id="modProto">
+            <div class="f-head">
+              <div class="f-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+              <span class="f-stat" id="modProtoStat">Filter: ALL</span>
+            </div>
+            <h3>Protocol Analysis</h3>
+            <p>Color-coded decoding for TCP, UDP, ICMP, DNS, HTTP, HTTPS, and ARP with live protocol share and one-click filters.</p>
+            <div class="f-actions">
+              <button type="button" class="chip active" data-mod-proto="ALL">All</button>
+              <button type="button" class="chip" data-mod-proto="TCP">TCP</button>
+              <button type="button" class="chip" data-mod-proto="UDP">UDP</button>
+              <button type="button" class="chip" data-mod-proto="DNS">DNS</button>
+              <button type="button" class="chip" data-mod-proto="ICMP">ICMP</button>
+              <button type="button" class="chip" data-mod-proto="ARP">ARP</button>
+            </div>
+            <div class="proto-bars" id="protoBars" aria-label="Live protocol share"></div>
+            <div class="f-out" id="outProto" aria-live="polite"></div>
+          </article>
+
+          <article class="feature-card" id="modThreat">
+            <div class="f-head">
+              <div class="f-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+              <span class="f-stat" id="modThreatStat">Risk: LOW</span>
+            </div>
+            <h3>Threat Detection</h3>
+            <p>Sliding-window detection of port scans, SYN floods, high-entropy DNS names, and oversized ICMP, rolled into a 0–100 risk score.</p>
+            <div>
+              <div class="meter-row"><span>Risk score (last 30 s)</span><span id="riskText">0 / 100</span></div>
+              <div class="meter" id="riskMeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Risk score"><i id="riskFill"></i></div>
+            </div>
+            <div class="f-actions">
+              <button type="button" class="btn btn-danger btn-sm" id="btnModAttack">Simulate Attack</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnModShowThreats">Filter Threats</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportAlerts">Export Alerts</button>
+              <label class="f-select">Sensitivity
+                <select id="sensSelect" class="control-select" style="padding:4px 6px;font-size:0.74rem;">
+                  <option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option>
+                </select>
+              </label>
+            </div>
+            <div class="block-list" id="blockList"></div>
+            <div class="f-out" id="outThreat" aria-live="polite"></div>
+          </article>
+
+          <article class="feature-card" id="modViz">
+            <div class="f-head">
+              <div class="f-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+              <span class="f-stat" id="modChartStat">Peak: 0 pps</span>
+            </div>
+            <h3>Traffic Visualization</h3>
+            <p>Interactive 60s throughput timeline, protocol doughnut, and Top 5 talkers chart with an offline Canvas fallback.</p>
+            <div class="f-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnModAnalytics">Live Snapshot</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnModJumpCharts">View Charts</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnSavePng">Save PNG</button>
+            </div>
+            <div class="f-out" id="outViz" aria-live="polite"></div>
+          </article>
+
+          <article class="feature-card" id="modExport">
+            <div class="f-head">
+              <div class="f-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+              <span class="f-stat" id="modExportStat">0 ready</span>
+            </div>
+            <h3>Export Logs (CSV/JSON/PCAP)</h3>
+            <p>Safe downloads with CSV formula-injection escaping and Privacy Masking. PCAP opens in Wireshark (first ~80 bytes per frame).</p>
+            <label class="f-check"><input type="checkbox" id="chkFilteredOnly" /> Export only rows matching the current filter</label>
+            <div class="f-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnExportCsv">Export CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Export JSON</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportPcap">Export PCAP</button>
+            </div>
+            <div class="f-out" id="outExport" aria-live="polite"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Architecture -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="arch-head">
+          <div>
+            <div class="eyebrow">System design</div>
+            <h2 class="section-title">Architecture / How It Works</h2>
+            <p class="section-sub">Three zones, nine components. Select any component to see what it does, what it trusts, and what it does when it fails. Metrics update live from the running dashboard.</p>
+          </div>
+          <div class="arch-tabs" role="tablist" aria-label="Architecture views">
+            <button type="button" class="arch-tab" role="tab" id="tabFlow" data-arch-tab="flow" aria-selected="true">Data flow</button>
+            <button type="button" class="arch-tab" role="tab" id="tabTrust" data-arch-tab="trust" aria-selected="false">Trust boundaries</button>
+            <button type="button" class="arch-tab" role="tab" id="tabRules" data-arch-tab="rules" aria-selected="false">Detection rules</button>
+          </div>
+        </div>
+        <div id="archPanel" role="tabpanel" aria-labelledby="tabFlow"></div>
+      </div>
+    </section>
+
+    <!-- 6. Tech Stack -->
+    <section class="section section-alt" id="tech-stack">
+      <div class="container">
+        <div class="section-header"><div><div class="eyebrow">Stack</div><h2 class="section-title">Tech Stack Used</h2></div></div>
+        <div class="tech-list">
+          <div class="tech-badge"><span class="tech-dot"></span>Python</div>
+          <div class="tech-badge"><span class="tech-dot"></span>Scapy</div>
+          <div class="tech-badge"><span class="tech-dot"></span>Wireshark / tshark</div>
+          <div class="tech-badge"><span class="tech-dot"></span>Flask</div>
+          <div class="tech-badge"><span class="tech-dot"></span>WebSocket</div>
+          <div class="tech-badge"><span class="tech-dot"></span>JavaScript</div>
+          <div class="tech-badge"><span class="tech-dot"></span>Chart.js</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. About / Internship -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-header"><div><div class="eyebrow">Project Overview</div><h2 class="section-title">About &amp; Cybersecurity Internship</h2></div></div>
+        <div class="about-grid">
+          <div class="about-card">
+            <h3>Objectives</h3>
+            <p><strong>PacketVision</strong> turns low-level network telemetry into a clear, hardened SOC interface capable of surfacing malicious traffic patterns in real time.</p>
+            <ul class="about-list">
+              <li>Decode Ethernet, IPv4, TCP/UDP, ICMP, DNS, HTTP/HTTPS, and ARP frames.</li>
+              <li>Detect active anomalies and compute live network risk scores.</li>
+              <li>Enforce UI security best practices: XSS escaping, CSV injection guards, privacy masking, and PIN locking.</li>
+            </ul>
+          </div>
+          <div class="about-card">
+            <h3>Learning Outcomes</h3>
+            <ul class="about-list">
+              <li>Deep packet anatomy, TCP handshake flags, and hexadecimal payload forensics.</li>
+              <li>Defensive frontend engineering with high-frequency DOM batching and themeable design tokens.</li>
+              <li>Safe forensic log exporting and analyst privacy workflows.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="dev-banner">
+          <span>Developed by: VISHANTH THANGAM K | Cybersecurity Internship INSPIRE SOFTECH SOLUTIONS</span>
+          <span class="pill live">Single-File Secured Build</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <a href="#home" class="brand"><span class="pulse-dot"></span><span>Packet<span class="brand-accent">Vision</span></span></a>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li><li><a href="#monitor">Live Monitor</a></li>
+          <li><a href="#features">Features</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#about">About</a></li>
+        </ul>
+      </div>
+      <div class="footer-note">
+        <span>This web demo uses simulated data for demonstration. Only monitor networks you own or have permission to analyze.</span>
+        <span>PacketVision &copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Packet Detail Drawer -->
+  <div class="backdrop" id="packetModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="drawer">
+      <div class="modal-head">
+        <div><div class="mono" style="font-size:0.72rem;color:var(--accent);">DEEP PACKET INSPECTION</div><h3 id="modalTitle">Packet #0</h3></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseModal">Close (Esc)</button>
+      </div>
+      <div class="drawer-tools">
+        <button type="button" class="btn btn-secondary btn-xs" id="btnPktNewer">◀ Newer</button>
+        <button type="button" class="btn btn-secondary btn-xs" id="btnPktOlder">Older ▶</button>
+        <button type="button" class="btn btn-secondary btn-xs" id="btnCopyHex">Copy Hex</button>
+        <button type="button" class="btn btn-danger btn-xs" id="btnBlockIp">Block source IP (sim)</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Security Shield / Snapshot Modal -->
+  <div class="backdrop center" id="securityModal" role="dialog" aria-modal="true" aria-labelledby="secModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div><div class="mono" style="font-size:0.72rem;color:var(--accent);">SECURITY HARDENING &amp; AUDIT</div><h3 id="secModalTitle">PacketVision Security Shield</h3></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseSecModal">Close (Esc)</button>
+      </div>
+      <div class="modal-body" id="securityModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Console Lock Modal (PBKDF2 PIN) -->
+  <div class="backdrop center" id="lockModal" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <div><div class="mono" style="font-size:0.72rem;color:var(--warn);">ANALYST SESSION GUARD</div><h3 id="lockTitle">Console Locked</h3></div>
+      </div>
+      <form class="modal-body" id="lockForm" autocomplete="off">
+        <p id="lockText" style="font-size:0.86rem;color:var(--text-secondary);"></p>
+        <label class="sr-only" for="lockPinInput">PIN</label>
+        <input type="password" id="lockPinInput" class="control-input" placeholder="PIN" required autocomplete="off" />
+        <label class="sr-only" for="lockPinConfirm">Confirm PIN</label>
+        <input type="password" id="lockPinConfirm" class="control-input" placeholder="Confirm PIN" autocomplete="off" hidden />
+        <div class="mono" id="lockError" role="alert" style="font-size:0.76rem;color:var(--danger);min-height:16px;"></div>
+        <div class="lock-actions">
+          <button type="submit" class="btn btn-primary btn-sm" id="lockSubmit">Unlock Console</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="lockCancel" hidden>Cancel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="lockReset" hidden>Forgot PIN? Reset &amp; wipe data</button>
+        </div>
+        <div class="lock-hint">This lock hides the screen on this device. Real access control for live capture is enforced by the server token.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Optional Live Backend Token Auth Modal -->
+  <div class="backdrop center" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <div><div class="mono" style="font-size:0.72rem;color:var(--accent);">LIVE SERVER AUTH</div><h3 id="authTitle">Unlock Live NIC Capture</h3></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseAuthModal">Cancel</button>
+      </div>
+      <form class="modal-body" id="authForm">
+        <p style="font-size:0.86rem;color:var(--text-secondary);">Paste the access token from <code>server.py</code> to connect over authenticated WebSocket.</p>
+        <input type="password" id="authTokenInput" class="control-input" placeholder="Access Token..." required autocomplete="off" />
+        <div class="mono" id="authErrorMsg" style="font-size:0.76rem;color:var(--danger);min-height:16px;"></div>
+        <button type="submit" class="btn btn-primary btn-sm">Authenticate</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================= Constants ================= */
+      const MAX_ROWS = 100, MAX_BUF = 1000, MAX_ALERTS = 40, HIST_LEN = 60;
+      const MAX_WS_BYTES = 65536, MAX_LIVE_PPS = 600;
+      const IDLE_LOCK_MS = 5 * 60 * 1000, PBKDF2_ITER = 150000, MIN_PIN = 6;
+      const THEMES = ['cyber-neon', 'midnight-soc', 'emerald-matrix', 'crimson-defense'];
+      const PROTOS = ['TCP', 'UDP', 'ICMP', 'DNS', 'HTTP', 'HTTPS', 'ARP'];
+      const PROTO_COLORS = { TCP: '#22d3ee', UDP: '#00ff9c', ICMP: '#fbbf24', DNS: '#c084fc', HTTP: '#60a5fa', HTTPS: '#3b82f6', ARP: '#f472b6' };
+      const PRIVATE_IPS = ['192.168.1.1', '192.168.1.14', '192.168.1.27', '192.168.1.42', '192.168.1.88', '10.0.0.15'];
+      const PUBLIC_IPS = ['1.1.1.1', '8.8.8.8', '172.217.14.206', '151.101.1.69', '104.21.48.12', '185.199.108.153'];
+      const ATTACKER_IPS = ['45.155.205.91', '185.220.101.44', '91.240.118.172', '192.168.1.219'];
+      const MACS = ['3c:5a:b4:19:4e:01', '00:1a:2b:7c:91:3f', 'a4:83:e7:52:10:8b', 'dc:a6:32:44:8f:12', '70:85:c2:09:e4:55'];
+      const DNS_OK = ['api.github.com', 'cdn.cloudflare.com', 'auth.corp-vpn.local', 'registry.npmjs.org'];
+      const DNS_BAD = ['xk92m4a.c2-beacon-node.top', 'd4f8a19c.exfil-tunnel.xyz', 'payload-stage2.bad-domain.biz'];
+      const HTTP_REQS = ['GET /api/v1/health HTTP/1.1', 'POST /auth/token HTTP/1.1', 'HTTP/1.1 200 OK'];
+      const RISKY_TLDS = ['top', 'xyz', 'biz', 'tk', 'click', 'zip'];
+      const RULES = { synWindow: 5000, synLimit: 20, scanWindow: 8000, scanLimit: 8, icmpBytes: 1500, dnsEntropy: 2.7, cooldown: 6000 };
+      const SENS = { low: 1.5, normal: 1, high: 0.6 };
+      const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+      const MAC_RE = /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i;
+
+      /* ================= State ================= */
+      const state = {
+        mode: 'demo', backendAvailable: false, authenticated: false, csrfToken: '', ws: null,
+        running: true, attackMode: false, privacyMask: false, locked: false,
+        quickChip: 'ALL', filterProto: 'ALL', filterQuery: '',
+        packetCounter: 0, packets: [], pending: [], alerts: [], auditLog: [],
+        totalBytes: 0, secPkts: 0, secBytes: 0, peakPps: 0, lastPps: 0, lastKbps: 0,
+        ppsHist: new Array(HIST_LEN).fill(0),
+        protoCounts: Object.fromEntries(PROTOS.map((k) => [k, 0])),
+        talkers: new Map(), selectedId: null, rafPending: false,
+        speed: 1, sensitivity: 'normal', blocked: new Set(), dropped: 0,
+        ruleHits: { SYN_FLOOD: 0, PORT_SCAN: 0, SUSPICIOUS_DNS: 0, LARGE_ICMP: 0 },
+        rejectedFrames: 0, liveSecCount: 0, lastActivity: Date.now(), drawerOpener: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const dom = {
+        navbar: $('navbar'), navLinks: $('navLinks'), navToggle: $('navToggle'),
+        themeSelect: $('themeSelect'), navModePill: $('navModePill'), monitorModePill: $('monitorModePill'),
+        riskPill: $('riskPill'), statusDot: $('captureStatusDot'), statusText: $('captureStatusText'),
+        statTotal: $('statTotalPackets'), statBuf: $('statBufferMeta'), statPps: $('statPps'),
+        statPeak: $('statPpsPeak'), statBw: $('statBandwidth'), statBytes: $('statTotalBytes'),
+        statAlerts: $('statAlerts'), statAlertMode: $('statAlertMode'),
+        modeDemoBtn: $('modeDemoBtn'), modeLiveBtn: $('modeLiveBtn'), ifaceSelect: $('ifaceSelect'), bpfInput: $('bpfInput'),
+        btnPrivacy: $('btnPrivacyMask'), btnShield: $('btnSecurityStatus'), btnLock: $('btnLockScreen'),
+        btnStart: $('btnStart'), btnPause: $('btnPause'), btnClear: $('btnClear'), btnAttack: $('btnAttack'),
+        protoFilter: $('protocolFilter'), searchFilter: $('searchFilter'), tbody: $('packetTableBody'),
+        emptyState: $('tableEmptyState'), rowCount: $('visibleRowCount'), tableScroll: $('tableScroll'),
+        alertsList: $('alertsList'), alertCount: $('alertFeedCount'), btnClearAlerts: $('btnClearAlerts'),
+        packetModal: $('packetModal'), modalTitle: $('modalTitle'), modalBody: $('modalBody'), btnCloseModal: $('btnCloseModal'),
+        secModal: $('securityModal'), secBody: $('securityModalBody'), btnCloseSecModal: $('btnCloseSecModal'),
+        lockModal: $('lockModal'), lockForm: $('lockForm'), lockPin: $('lockPinInput'), lockConfirm: $('lockPinConfirm'),
+        lockError: $('lockError'), lockText: $('lockText'), lockTitle: $('lockTitle'), lockSubmit: $('lockSubmit'),
+        lockCancel: $('lockCancel'), lockReset: $('lockReset'),
+        authModal: $('authModal'), authForm: $('authForm'), authTokenInput: $('authTokenInput'), authErrorMsg: $('authErrorMsg'), btnCloseAuthModal: $('btnCloseAuthModal'),
+        toast: $('toast'), ppsCanvas: $('ppsChart'), protoCanvas: $('protocolChart'), talkersCanvas: $('talkersChart')
+      };
+
+      /* ================= Helpers ================= */
+      const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const fmtTime = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, '0')}`;
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const stripCtl = (s, n = 200) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, n);
+      const isPrivateIp = (ip) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|0\.)/.test(ip);
+      const maskIp = (ip) => (!state.privacyMask || !ip || isPrivateIp(ip)) ? ip : (ip.split('.').length === 4 ? `${ip.split('.')[0]}.${ip.split('.')[1]}.x.x` : '[REDACTED]');
+      const maskMac = (m) => (!state.privacyMask || !m) ? m : (m.split(':').length === 6 ? `${m.split(':').slice(0, 3).join(':')}:xx:xx:xx` : '[REDACTED]');
+      const maskInfo = (info) => !state.privacyMask ? info : String(info).replace(/\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g, (f, a, b) => isPrivateIp(f) ? f : `${a}.${b}.x.x`);
+      const sanitizeInput = (s) => stripCtl(s, 100);
+
+      function h(tag, props, ...kids) {
+        const el = document.createElement(tag);
+        if (props) for (const [k, v] of Object.entries(props)) {
+          if (k === 'class') el.className = v;
+          else if (k === 'text') el.textContent = v;
+          else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+          else el.setAttribute(k, v);
+        }
+        for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+        return el;
+      }
+
+      // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR, also after leading whitespace)
+      function safeCsvCell(val) {
+        let s = String(val ?? '');
+        if (/^[\s\u0000-\u001f]*[=+\-@|%]/.test(s) || /^[\t\r]/.test(s)) s = `'${s}`;
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2800);
+      }
+      function modOut(id, msg, kind) {
+        const el = $(id); if (!el) return;
+        el.textContent = msg; el.className = `f-out${kind ? ' ' + kind : ''}`;
+      }
+      function logAudit(event, detail, level = 'INFO') {
+        state.auditLog.unshift({ time: fmtTime(new Date()), level, event, detail: stripCtl(detail, 160) });
+        if (state.auditLog.length > 60) state.auditLog.pop();
+      }
+      function download(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+      const stamp = () => new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+
+      /* ================= Modal manager (focus + trap) ================= */
+      const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]):not([hidden]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      function openModal(el, focusEl) {
+        if (!el.classList.contains('open')) el._opener = document.activeElement;
+        el.classList.add('open');
+        const target = focusEl || el.querySelector(FOCUSABLE);
+        if (target) setTimeout(() => target.focus(), 0);
+      }
+      function closeModal(el) {
+        if (!el.classList.contains('open')) return;
+        el.classList.remove('open');
+        const o = el._opener; el._opener = null;
+        if (o && o.focus && document.contains(o) && !state.locked) o.focus();
+      }
+      function closeAllModals() { [dom.packetModal, dom.secModal, dom.authModal].forEach(closeModal); }
+      function trapTab(e) {
+        const open = [dom.lockModal, dom.authModal, dom.secModal, dom.packetModal].find((m) => m.classList.contains('open'));
+        if (!open || e.key !== 'Tab') return;
+        const f = Array.from(open.querySelectorAll(FOCUSABLE)).filter((x) => x.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+
+      /* ================= Packet bytes / hex ================= */
+      function rawHexToBytes(hex) {
+        const out = [], s = String(hex || '').slice(0, 512);
+        for (let i = 0; i + 1 < s.length; i += 2) {
+          const n = parseInt(s.slice(i, i + 2), 16);
+          if (!Number.isNaN(n)) out.push(n);
+        }
+        return out;
+      }
+
+      function buildBytes(p) {
+        const b = [];
+        const macB = (m) => m.split(':').map((x) => parseInt(x, 16) & 0xff);
+        const ipB = (ip) => ip.split('.').map((x) => parseInt(x, 10) & 0xff);
+        b.push(...macB(p.dstMac), ...macB(p.srcMac));
+        if (p.protocol === 'ARP') {
+          b.push(0x08, 0x06, 0x00, 0x01, 0x08, 0x00, 0x06, 0x04, 0x00, p.arpOp === 'Request' ? 1 : 2);
+          b.push(...macB(p.srcMac), ...ipB(p.srcIp), ...macB(p.dstMac), ...ipB(p.dstIp));
+          while (b.length < 60) b.push(0);
+          return b;
+        }
+        const total = clamp(p.length - 14, 20, 65535);
+        b.push(0x08, 0x00, 0x45, 0x00, (total >> 8) & 0xff, total & 0xff, (p.ipId >> 8) & 0xff, p.ipId & 0xff, 0x40, 0x00, p.ttl & 0xff);
+        const ipProto = p.protocol === 'ICMP' ? 1 : (p.protocol === 'UDP' || p.protocol === 'DNS') ? 17 : 6;
+        b.push(ipProto, 0x9a, 0x3c, ...ipB(p.srcIp), ...ipB(p.dstIp));
+        if (ipProto === 6) {
+          b.push((p.srcPort >> 8) & 0xff, p.srcPort & 0xff, (p.dstPort >> 8) & 0xff, p.dstPort & 0xff);
+          b.push((p.seq >>> 24) & 0xff, (p.seq >>> 16) & 0xff, (p.seq >>> 8) & 0xff, p.seq & 0xff);
+          b.push((p.ack >>> 24) & 0xff, (p.ack >>> 16) & 0xff, (p.ack >>> 8) & 0xff, p.ack & 0xff, 0x50, p.flagByte, 0xfa, 0xf0, 0x11, 0x22, 0, 0);
+        } else if (ipProto === 17) {
+          const ulen = clamp(p.length - 34, 8, 65535);
+          b.push((p.srcPort >> 8) & 0xff, p.srcPort & 0xff, (p.dstPort >> 8) & 0xff, p.dstPort & 0xff, (ulen >> 8) & 0xff, ulen & 0xff, 0x1c, 0x82);
+        } else {
+          b.push(p.icmpType, 0, 0x4d, 0x5b, 0x03, 0xe1, 0, p.ipId & 0xff);
+        }
+        for (const ch of (p.payloadHint || 'PacketVision')) if (b.length < 80) b.push(ch.charCodeAt(0) & 0xff);
+        while (b.length < Math.min(p.length, 72)) b.push(rand(0x20, 0x7e));
+        return b;
+      }
+
+      // masked=true hides everything past L3 (byte index >= 34) when Privacy Mask is on
+      function hexRows(bytes) {
+        const rows = [];
+        for (let off = 0; off < bytes.length; off += 16) {
+          const hex = [], asc = [];
+          for (let i = 0; i < 16; i++) {
+            const idx = off + i;
+            if (idx < bytes.length) {
+              const hide = state.privacyMask && idx >= 34;
+              const v = bytes[idx];
+              hex.push(hide ? 'xx' : v.toString(16).padStart(2, '0'));
+              asc.push(hide ? '*' : (v >= 32 && v <= 126 ? String.fromCharCode(v) : '.'));
+            } else hex.push('  ');
+          }
+          rows.push({ off: off.toString(16).padStart(4, '0'), hex: `${hex.slice(0, 8).join(' ')}  ${hex.slice(8).join(' ')}`, asc: asc.join('') });
+        }
+        return rows;
+      }
+      const hexDumpHtml = (bytes) => hexRows(bytes).map((r) => `<span style="color:var(--accent-2);">${r.off}</span>  ${esc(r.hex)}  <span style="color:var(--accent);">|${esc(r.asc)}|</span>`).join('\n');
+      const hexDumpText = (bytes) => hexRows(bytes).map((r) => `${r.off}  ${r.hex}  |${r.asc}|`).join('\n');
+
+      /* ================= Packet generation (demo) ================= */
+      function generatePacket() {
+        state.packetCounter += 1;
+        const id = state.packetCounter, now = new Date();
+        const isAtk = state.attackMode ? Math.random() < 0.72 : Math.random() < 0.035;
+        let proto = 'TCP', tag = null, suspicious = false;
+        if (isAtk) {
+          suspicious = true;
+          const r = Math.random();
+          if (r < 0.52) { proto = 'TCP'; tag = Math.random() < 0.65 ? 'SYN_FLOOD' : 'PORT_SCAN'; }
+          else if (r < 0.76) { proto = 'DNS'; tag = 'SUSPICIOUS_DNS'; }
+          else { proto = 'ICMP'; tag = 'LARGE_ICMP'; }
+        } else {
+          const r = Math.random();
+          proto = r < 0.34 ? 'TCP' : r < 0.56 ? 'HTTPS' : r < 0.72 ? 'UDP' : r < 0.84 ? 'DNS' : r < 0.91 ? 'HTTP' : r < 0.96 ? 'ICMP' : 'ARP';
+        }
+        const out = Math.random() < 0.58;
+        let srcIp = isAtk ? pick(ATTACKER_IPS) : (out ? pick(PRIVATE_IPS) : pick(PUBLIC_IPS));
+        let dstIp = isAtk ? pick(['192.168.1.1', '192.168.1.14', '192.168.1.42']) : (out ? pick(PUBLIC_IPS) : pick(PRIVATE_IPS));
+        if (proto === 'ARP') { srcIp = pick(PRIVATE_IPS); dstIp = pick(PRIVATE_IPS); }
+        const srcMac = pick(MACS), dstMac = proto === 'ARP' ? 'ff:ff:ff:ff:ff:ff' : pick(MACS);
+        const ttl = pick([64, 128, 255]), ipId = rand(1000, 65000);
+        let srcPort = rand(49152, 65535), dstPort = 443, length = rand(66, 1460);
+        let flags = 'ACK', flagByte = 0x10, seq = rand(100000, 9999999), ack = rand(100000, 9999999);
+        let info = '', payloadHint = '', icmpType = 8, arpOp = 'Request';
+
+        if (proto === 'TCP') {
+          dstPort = tag === 'PORT_SCAN' ? pick([21, 22, 23, 80, 443, 445, 3306, 3389, 8080]) : pick([22, 80, 443, 445, 8080]);
+          if (tag === 'SYN_FLOOD' || tag === 'PORT_SCAN') {
+            flags = 'SYN'; flagByte = 0x02; ack = 0; length = 60;
+            info = `${srcPort} → ${dstPort} [SYN] Seq=${seq} Win=64240 Len=0 (${tag})`; payloadHint = `TCP-${tag}`;
+          } else {
+            const f = pick([{ n: 'SYN', b: 0x02 }, { n: 'SYN, ACK', b: 0x12 }, { n: 'ACK', b: 0x10 }, { n: 'PSH, ACK', b: 0x18 }, { n: 'FIN, ACK', b: 0x11 }, { n: 'RST', b: 0x04 }]);
+            flags = f.n; flagByte = f.b;
+            const plen = flags.includes('PSH') ? rand(48, 760) : 0;
+            length = 54 + plen;
+            info = `${srcPort} → ${dstPort} [${flags}] Seq=${seq} Ack=${ack} Len=${plen}`; payloadHint = `TCP:${dstPort}[${flags}]`;
+          }
+        } else if (proto === 'HTTPS') {
+          length = rand(140, 1460); flags = 'PSH, ACK'; flagByte = 0x18;
+          info = `${srcPort} → 443 [TLSv1.3] Application Data Len=${length - 54}`; payloadHint = 'TLSv1.3-Encrypted';
+        } else if (proto === 'HTTP') {
+          dstPort = 80; flags = 'PSH, ACK'; flagByte = 0x18; length = rand(180, 880);
+          const req = pick(HTTP_REQS); info = `${srcPort} → 80 ${req}`; payloadHint = req;
+        } else if (proto === 'UDP') {
+          dstPort = pick([123, 443, 5353, 51820]); flags = 'N/A'; length = rand(72, 1200);
+          info = `${srcPort} → ${dstPort} Len=${length - 42} (Datagram)`; payloadHint = `UDP:${dstPort}`;
+        } else if (proto === 'DNS') {
+          dstPort = 53; flags = 'N/A';
+          const dom_ = tag === 'SUSPICIOUS_DNS' ? pick(DNS_BAD) : pick(DNS_OK);
+          length = tag === 'SUSPICIOUS_DNS' ? rand(118, 168) : rand(68, 108);
+          info = `Standard query 0x${rand(0x1000, 0xffff).toString(16)} A ${dom_}`; payloadHint = `DNS:${dom_}`;
+        } else if (proto === 'ICMP') {
+          srcPort = null; dstPort = null; flags = 'N/A'; icmpType = Math.random() < 0.55 ? 8 : 0;
+          length = tag === 'LARGE_ICMP' ? rand(1950, 4096) : rand(74, 118);
+          info = `${icmpType === 8 ? 'Echo request' : 'Echo reply'} ttl=${ttl}${tag === 'LARGE_ICMP' ? ' [OVERSIZED]' : ''}`; payloadHint = `ICMP-Len=${length}`;
+        } else {
+          srcPort = null; dstPort = null; flags = 'N/A'; length = 60;
+          arpOp = Math.random() < 0.6 ? 'Request' : 'Reply';
+          info = arpOp === 'Request' ? `Who has ${dstIp}? Tell ${srcIp}` : `${srcIp} is at ${srcMac}`; payloadHint = `ARP-${arpOp}`;
+        }
+        const pkt = { id, timestamp: now.toISOString(), timeStr: fmtTime(now), srcIp, dstIp, srcMac, dstMac, protocol: proto, length, srcPort, dstPort, flags, flagByte, seq, ack, ttl, ipId, icmpType, arpOp, info, payloadHint, suspicious, tag };
+        pkt.rawBytes = buildBytes(pkt);
+        return pkt;
+      }
+
+      // Untrusted frame from the backend: whitelist every field before it touches state/DOM
+      function normalizePacket(r) {
+        if (!r || typeof r !== 'object') return null;
+        const protocol = String(r.protocol || '').toUpperCase();
+        if (!PROTOS.includes(protocol)) return null;
+        const okIp = (v) => { const s = String(v || ''); const m = IPV4_RE.exec(s); return (m && m.slice(1).every((x) => +x <= 255)) ? s : (/^[0-9a-f:]{2,39}$/i.test(s) && s.includes(':') ? s : null); };
+        const srcIp = okIp(r.srcIp), dstIp = okIp(r.dstIp);
+        if (!srcIp || !dstIp) return null;
+        const mac = (v) => (MAC_RE.test(String(v || '')) ? String(v).toLowerCase() : '00:00:00:00:00:00');
+        const num = (v, lo, hi, d = 0) => { const n = Number(v); return Number.isFinite(n) ? clamp(Math.trunc(n), lo, hi) : d; };
+        const port = (v) => (v == null ? null : num(v, 0, 65535, null));
+        const t = new Date(r.timestamp); const when = Number.isNaN(t.getTime()) ? new Date() : t;
+        const p = {
+          id: num(r.id, 0, 2 ** 31), timestamp: when.toISOString(), timeStr: fmtTime(when), srcIp, dstIp,
+          srcMac: mac(r.srcMac), dstMac: mac(r.dstMac), protocol, length: num(r.length, 14, 65535, 60),
+          srcPort: port(r.srcPort), dstPort: port(r.dstPort), flags: stripCtl(r.flags || 'N/A', 24),
+          flagByte: num(r.flagByte, 0, 255), seq: num(r.seq, 0, 2 ** 32 - 1), ack: num(r.ack, 0, 2 ** 32 - 1),
+          ttl: num(r.ttl, 0, 255), ipId: num(r.ipId, 0, 65535), icmpType: num(r.icmpType, 0, 255), arpOp: r.arpOp === 'Reply' ? 'Reply' : 'Request',
+          info: stripCtl(r.info, 200), payloadHint: stripCtl(r.payloadHint, 80), suspicious: r.suspicious === true, tag: null
+        };
+        p.rawBytes = /^[0-9a-f]*$/i.test(String(r.rawHex || '')) ? rawHexToBytes(r.rawHex) : [];
+        return p;
+      }
+
+      /* ================= Detection engine ================= */
+      const track = new Map(), lastAlert = new Map();
+      function shannon(s) {
+        if (!s) return 0;
+        const f = {}; for (const c of s) f[c] = (f[c] || 0) + 1;
+        return -Object.values(f).reduce((a, n) => a + (n / s.length) * Math.log2(n / s.length), 0);
+      }
+      function dnsSuspicious(info) {
+        const m = /\sA\s([^\s]+)$/.exec(info || ''); if (!m) return false;
+        const parts = m[1].toLowerCase().split('.'), label = parts[0] || '', tld = parts[parts.length - 1];
+        const e = shannon(label), digits = (label.match(/\d/g) || []).length, k = SENS[state.sensitivity];
+        const thr = RULES.dnsEntropy * (k === 1 ? 1 : k > 1 ? 1.1 : 0.92);
+        return (e >= thr && digits >= 2) || (e >= thr && RISKY_TLDS.includes(tld)) || (label.length >= 12 && e >= thr + 0.3);
+      }
+      function analyze(p, nowMs) {
+        const out = [], k = SENS[state.sensitivity];
+        const cool = (key) => { if (nowMs - (lastAlert.get(key) || 0) < RULES.cooldown) return false; lastAlert.set(key, nowMs); return true; };
+        if (p.protocol === 'TCP' && /SYN/.test(p.flags) && !/ACK/.test(p.flags)) {
+          let t = track.get(p.srcIp); if (!t) { t = { syn: [], ports: new Map() }; track.set(p.srcIp, t); }
+          t.syn.push(nowMs); while (t.syn.length && nowMs - t.syn[0] > RULES.synWindow) t.syn.shift();
+          if (p.dstPort != null) t.ports.set(p.dstPort, nowMs);
+          for (const [pt, ts] of t.ports) if (nowMs - ts > RULES.scanWindow) t.ports.delete(pt);
+          if (t.syn.length >= Math.ceil(RULES.synLimit * k) && cool(`syn:${p.srcIp}`)) out.push({ rule: 'SYN_FLOOD', type: 'SYN Flood', severity: 'High', details: `${t.syn.length} SYNs in ${RULES.synWindow / 1000}s from ${p.srcIp} → ${p.dstIp}:${p.dstPort}` });
+          if (t.ports.size >= Math.ceil(RULES.scanLimit * k) && cool(`scan:${p.srcIp}`)) out.push({ rule: 'PORT_SCAN', type: 'Port Scan Detected', severity: 'High', details: `${t.ports.size} distinct ports in ${RULES.scanWindow / 1000}s from ${p.srcIp} → ${p.dstIp}` });
+        }
+        if (p.protocol === 'DNS' && dnsSuspicious(p.info) && cool(`dns:${p.srcIp}`)) out.push({ rule: 'SUSPICIOUS_DNS', type: 'Suspicious DNS Query', severity: 'Medium', details: `High-entropy lookup from ${p.srcIp}: ${p.info.split(' ').pop()}` });
+        if (p.protocol === 'ICMP' && p.length > Math.round(RULES.icmpBytes * k) && cool(`icmp:${p.srcIp}`)) out.push({ rule: 'LARGE_ICMP', type: 'Large ICMP Packet', severity: 'Medium', details: `Oversized ICMP (${p.length}B) from ${p.srcIp}` });
+        return out;
+      }
+
+      function pushAlert(type, severity, details, packetId, srcIp, rule) {
+        if (!['High', 'Medium', 'Low'].includes(severity)) severity = 'Low';
+        state.alerts.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, ts: Date.now(), type: stripCtl(type, 60), severity, details: stripCtl(details, 200), timeStr: fmtTime(new Date()), packetId: packetId ?? null, srcIp: srcIp || null });
+        if (state.alerts.length > MAX_ALERTS) state.alerts.pop();
+        if (rule && rule in state.ruleHits) state.ruleHits[rule] += 1;
+      }
+      function commitAlerts() { renderAlerts(); updateRisk(); }
+
+      function riskScore() {
+        const now = Date.now(); let s = 0;
+        for (const a of state.alerts) {
+          const age = now - a.ts; if (age > 30000) break;
+          s += (a.severity === 'High' ? 25 : a.severity === 'Medium' ? 12 : 1) * (1 - age / 30000);
+        }
+        return clamp(Math.round(s), 0, 100);
+      }
+      function updateRisk() {
+        const score = riskScore();
+        const level = score >= 55 ? 'CRITICAL' : score >= 20 ? 'ELEVATED' : 'LOW';
+        dom.riskPill.textContent = `Risk: ${level}`;
+        dom.riskPill.className = `pill ${level === 'CRITICAL' ? 'danger' : level === 'LOW' ? 'live' : ''}`;
+        $('modThreatStat').textContent = `Risk: ${level} (${state.alerts.length})`;
+        $('riskText').textContent = `${score} / 100`;
+        $('riskFill').style.width = `${score}%`;
+        const m = $('riskMeter'); m.setAttribute('aria-valuenow', String(score));
+        m.className = `meter ${level === 'CRITICAL' ? 'critical' : level === 'ELEVATED' ? 'elevated' : ''}`;
+        return { score, level };
+      }
+
+      /* ================= Table / alerts ================= */
+      function matchesFilter(p) {
+        if (state.quickChip === 'SUSPICIOUS' && !p.suspicious) return false;
+        if (state.quickChip === 'SYN' && !(p.flags || '').includes('SYN')) return false;
+        if (state.filterProto !== 'ALL' && p.protocol !== state.filterProto) return false;
+        if (state.filterQuery) {
+          const hay = `${p.id} ${p.srcIp} ${p.dstIp} ${p.protocol} ${p.info} ${p.srcPort ?? ''} ${p.dstPort ?? ''}`.toLowerCase();
+          if (!hay.includes(state.filterQuery)) return false;
+        }
+        return true;
+      }
+
+      function makeRow(p) {
+        const tr = document.createElement('tr');
+        tr.dataset.id = String(p.id); tr.tabIndex = 0;
+        if (p.suspicious) tr.classList.add('suspicious');
+        if (p.id === state.selectedId) tr.classList.add('selected');
+        const info = maskInfo(p.info);
+        const td = (txt, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = String(txt); return c; };
+        const pc = document.createElement('td'); const sp = document.createElement('span');
+        sp.className = `proto proto-${p.protocol}`; sp.textContent = p.protocol; pc.appendChild(sp);
+        const ic = td(info, 'info'); ic.title = info;
+        tr.append(td(p.id, 'muted'), td(p.timeStr, 'muted'), td(maskIp(p.srcIp)), td(maskIp(p.dstIp)), pc, td(p.length, 'muted'), ic);
+        return tr;
+      }
+
+      function renderTable() {
+        const frag = document.createDocumentFragment(); let count = 0;
+        for (let i = 0; i < state.packets.length && count < MAX_ROWS; i++) {
+          if (matchesFilter(state.packets[i])) { frag.appendChild(makeRow(state.packets[i])); count++; }
+        }
+        dom.tbody.replaceChildren(frag);
+        dom.emptyState.hidden = count > 0;
+        dom.rowCount.textContent = `${count} / ${MAX_ROWS}`;
+      }
+
+      function flushPending() {
+        state.rafPending = false;
+        if (!state.pending.length) return;
+        const incoming = state.pending.splice(0, state.pending.length), batch = [], nowMs = Date.now();
+        for (const p of incoming) { if (state.blocked.has(p.srcIp)) { state.dropped += 1; continue; } batch.push(p); }
+        if (!batch.length) return;
+        for (const p of batch) {
+          state.packets.unshift(p);
+          state.totalBytes += p.length; state.secPkts += 1; state.secBytes += p.length;
+          state.protoCounts[p.protocol] = (state.protoCounts[p.protocol] || 0) + 1;
+          state.talkers.set(p.srcIp, (state.talkers.get(p.srcIp) || 0) + 1);
+        }
+        if (state.packets.length > MAX_BUF) state.packets.length = MAX_BUF;
+        const frag = document.createDocumentFragment(); let added = 0;
+        for (let i = batch.length - 1; i >= 0; i--) if (matchesFilter(batch[i])) { frag.appendChild(makeRow(batch[i])); added++; }
+        if (added > 0) {
+          dom.tbody.insertBefore(frag, dom.tbody.firstChild);
+          while (dom.tbody.children.length > MAX_ROWS) dom.tbody.removeChild(dom.tbody.lastElementChild);
+          dom.emptyState.hidden = true;
+          dom.rowCount.textContent = `${dom.tbody.children.length} / ${MAX_ROWS}`;
+          if (dom.tableScroll.scrollTop < 40) dom.tableScroll.scrollTop = 0;
+        }
+        let fired = false;
+        for (const p of batch) {
+          for (const a of analyze(p, nowMs)) { p.suspicious = true; pushAlert(a.type, a.severity, a.details, p.id, p.srcIp, a.rule); fired = true; }
+        }
+        if (fired) commitAlerts();
+      }
+      function scheduleFlush() { if (!state.rafPending) { state.rafPending = true; requestAnimationFrame(flushPending); } }
+
+      function renderAlerts() {
+        dom.alertCount.textContent = String(state.alerts.length);
+        dom.statAlerts.textContent = String(state.alerts.length);
+        if (!state.alerts.length) { dom.alertsList.replaceChildren(h('div', { class: 'empty-msg', text: 'No active threats detected.' })); return; }
+        const frag = document.createDocumentFragment();
+        for (const a of state.alerts) {
+          const clickable = a.packetId != null;
+          const card = h('div', { class: `alert-card ${a.severity}` },
+            h('div', { class: 'alert-top' }, h('strong', { text: a.type }), h('span', { class: `sev ${a.severity}`, text: a.severity })),
+            h('div', { class: 'mono', style: 'font-size:0.73rem;color:var(--text-secondary);', text: maskInfo(a.details) }),
+            h('div', { class: 'mono', style: 'font-size:0.69rem;color:var(--text-muted);margin-top:4px;', text: a.timeStr }),
+            clickable ? h('div', { class: 'alert-link', text: 'Click to inspect packet' }) : null);
+          if (clickable) {
+            card.setAttribute('role', 'button'); card.tabIndex = 0;
+            card.addEventListener('click', () => openFromAlert(a));
+            card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFromAlert(a); } });
+          }
+          frag.appendChild(card);
+        }
+        dom.alertsList.replaceChildren(frag);
+      }
+      function openFromAlert(a) {
+        if (state.packets.some((p) => p.id === a.packetId)) openPacket(a.packetId);
+        else toast('That packet has already rotated out of the buffer.');
+      }
+
+      /* ================= Charts ================= */
+      const charts = {
+        mode: 'none', pps: null, proto: null, talk: null,
+        accentColor() { return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00ff9c'; },
+        accent2Color() { return getComputedStyle(document.documentElement).getPropertyValue('--accent-2').trim() || '#22d3ee'; },
+        init() {
+          if (this.mode === 'chartjs') return;
+          if (typeof window.Chart !== 'undefined') {
+            this.mode = 'chartjs';
+            const font = { family: "'JetBrains Mono', monospace", size: 11 }, grid = 'rgba(148,163,184,0.1)';
+            this.pps = new Chart(dom.ppsCanvas, { type: 'line', data: { labels: state.ppsHist.map((_, i) => `-${60 - i}s`), datasets: [{ data: [...state.ppsHist], borderColor: this.accentColor(), backgroundColor: 'rgba(0,255,156,0.14)', borderWidth: 2, pointRadius: 0, tension: 0.3, fill: true }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8', font, maxTicksLimit: 7 }, grid: { color: grid } }, y: { beginAtZero: true, suggestedMax: 20, ticks: { color: '#94a3b8', font }, grid: { color: grid } } } } });
+            this.proto = new Chart(dom.protoCanvas, { type: 'doughnut', data: { labels: PROTOS, datasets: [{ data: PROTOS.map((k) => state.protoCounts[k]), backgroundColor: PROTOS.map((k) => PROTO_COLORS[k]), borderColor: '#111827', borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', font, boxWidth: 11 } } } } });
+            this.talk = new Chart(dom.talkersCanvas, { type: 'bar', data: { labels: ['—'], datasets: [{ data: [0], backgroundColor: this.accent2Color(), borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: '#94a3b8', font }, grid: { color: grid } }, y: { ticks: { color: '#e2e8f0', font }, grid: { display: false } } } } });
+          } else { this.mode = 'canvas'; this.drawOffline([]); }
+        },
+        update() {
+          if (this.mode === 'none' || (this.mode === 'canvas' && typeof window.Chart !== 'undefined')) { this.mode = 'none'; this.init(); }
+          const top = Array.from(state.talkers.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+          if (this.mode === 'chartjs') {
+            this.pps.data.datasets[0].data = [...state.ppsHist];
+            this.pps.data.datasets[0].borderColor = state.attackMode ? '#ff4d4d' : this.accentColor();
+            this.pps.update('none');
+            this.proto.data.datasets[0].data = PROTOS.map((k) => state.protoCounts[k]); this.proto.update('none');
+            this.talk.data.labels = top.length ? top.map((t) => maskIp(t[0])) : ['No Data'];
+            this.talk.data.datasets[0].data = top.length ? top.map((t) => t[1]) : [0];
+            this.talk.data.datasets[0].backgroundColor = this.accent2Color(); this.talk.update('none');
+          } else this.drawOffline(top);
+        },
+        drawOffline(top) {
+          const prep = (c) => {
+            const r = c.parentElement.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+            c.width = Math.max(240, Math.floor(r.width * dpr)); c.height = Math.max(170, Math.floor(r.height * dpr));
+            const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w: r.width, h: r.height };
+          };
+          const l = prep(dom.ppsCanvas); l.ctx.clearRect(0, 0, l.w, l.h);
+          const maxP = Math.max(15, ...state.ppsHist);
+          l.ctx.strokeStyle = state.attackMode ? '#ff4d4d' : this.accentColor(); l.ctx.lineWidth = 2; l.ctx.beginPath();
+          state.ppsHist.forEach((v, i) => { const x = 30 + (i / (HIST_LEN - 1)) * (l.w - 42), y = 14 + (l.h - 34) * (1 - v / maxP); i === 0 ? l.ctx.moveTo(x, y) : l.ctx.lineTo(x, y); });
+          l.ctx.stroke();
+          const d = prep(dom.protoCanvas); d.ctx.clearRect(0, 0, d.w, d.h);
+          const tot = PROTOS.reduce((s, k) => s + state.protoCounts[k], 0); let ang = -Math.PI / 2;
+          PROTOS.forEach((k, i) => {
+            const v = state.protoCounts[k];
+            if (tot && v) { const sl = (v / tot) * Math.PI * 2; d.ctx.beginPath(); d.ctx.arc(d.w * 0.34, d.h * 0.5, 56, ang, ang + sl); d.ctx.strokeStyle = PROTO_COLORS[k]; d.ctx.lineWidth = 16; d.ctx.stroke(); ang += sl; }
+            d.ctx.fillStyle = PROTO_COLORS[k]; d.ctx.fillRect(d.w * 0.64, 18 + i * 22, 8, 8);
+            d.ctx.fillStyle = '#cbd5e1'; d.ctx.font = '11px monospace'; d.ctx.fillText(`${k}:${v}`, d.w * 0.64 + 14, 26 + i * 22);
+          });
+          const b = prep(dom.talkersCanvas); b.ctx.clearRect(0, 0, b.w, b.h);
+          const maxT = Math.max(1, ...top.map((t) => t[1])); b.ctx.font = '11px monospace';
+          top.forEach(([ip, cnt], i) => {
+            const y = 18 + i * 34, bw = (cnt / maxT) * Math.max(40, b.w - 155);
+            b.ctx.fillStyle = '#e2e8f0'; b.ctx.fillText(maskIp(ip), 8, y + 14);
+            b.ctx.fillStyle = this.accent2Color(); b.ctx.fillRect(126, y, Math.max(4, bw), 18);
+            b.ctx.fillStyle = '#94a3b8'; b.ctx.fillText(String(cnt), 132 + Math.max(4, bw), y + 14);
+          });
+        },
+        savePng() {
+          const W = 1200, H = 440, c = document.createElement('canvas'); c.width = W; c.height = H;
+          const x = c.getContext('2d'); x.fillStyle = '#0a0e17'; x.fillRect(0, 0, W, H);
+          x.fillStyle = '#f1f5f9'; x.font = 'bold 18px sans-serif'; x.fillText('PacketVision — traffic snapshot', 24, 32);
+          x.fillStyle = '#94a3b8'; x.font = '12px monospace'; x.fillText(`${new Date().toISOString()}  ·  ${state.packetCounter} packets  ·  peak ${state.peakPps} pps${state.privacyMask ? '  ·  privacy mask ON' : ''}`, 24, 54);
+          const cw = (W - 24 * 4) / 3;
+          [dom.ppsCanvas, dom.protoCanvas, dom.talkersCanvas].forEach((cv, i) => {
+            const dx = 24 + i * (cw + 24); x.fillStyle = '#111827'; x.fillRect(dx, 74, cw, 340);
+            try { x.drawImage(cv, dx, 74, cw, 340); } catch { /* tainted/unsupported */ }
+          });
+          c.toBlob((blob) => { if (!blob) { modOut('outViz', 'PNG export failed.', 'bad'); return; } download(blob, `packetvision-charts-${stamp()}.png`); modOut('outViz', 'Saved chart snapshot (PNG).', 'ok'); logAudit('PNG_EXPORT', `Masked=${state.privacyMask}`); }, 'image/png');
+        }
+      };
+
+      /* ================= Per-second tick ================= */
+      function tickSecond() {
+        const pps = state.running ? state.secPkts : 0, kbps = state.running ? state.secBytes / 1024 : 0;
+        state.lastPps = pps; state.lastKbps = kbps; state.liveSecCount = 0;
+        if (pps > state.peakPps) state.peakPps = pps;
+        state.ppsHist.push(pps); if (state.ppsHist.length > HIST_LEN) state.ppsHist.shift();
+        state.secPkts = 0; state.secBytes = 0;
+        dom.statTotal.textContent = state.packetCounter.toLocaleString();
+        dom.statBuf.textContent = `Buffer: ${state.packets.length} / ${MAX_BUF}`;
+        dom.statPps.textContent = String(pps);
+        dom.statPeak.textContent = `Peak: ${state.peakPps} pps`;
+        dom.statBw.textContent = kbps.toFixed(1);
+        dom.statBytes.textContent = `Total: ${(state.totalBytes / 1024).toFixed(1)} KB`;
+        $('modDpiStat').textContent = `${state.packets.length} stored`;
+        $('modChartStat').textContent = `Peak: ${state.peakPps} pps`;
+        $('modExportStat').textContent = `${state.packets.length} ready`;
+        $('capRate').textContent = `${pps} pps · ${kbps.toFixed(1)} KB/s`;
+        renderProtoBars(); renderBlockList(); updateRisk();
+        charts.update(); arch.refresh();
+      }
+
+      function renderProtoBars() {
+        const box = $('protoBars'), tot = Math.max(1, PROTOS.reduce((s, k) => s + state.protoCounts[k], 0));
+        if (!box.childElementCount) {
+          for (const k of PROTOS) {
+            const fill = h('i'); fill.style.background = PROTO_COLORS[k]; fill.dataset.k = k;
+            box.append(h('span', { text: k }), h('span', { class: 'bar' }, fill), h('span', { id: `pp-${k}`, text: '0%' }));
+          }
+        }
+        box.querySelectorAll('.bar > i').forEach((el) => {
+          const k = el.dataset.k, pct = (state.protoCounts[k] / tot) * 100;
+          el.style.width = `${pct.toFixed(1)}%`; $(`pp-${k}`).textContent = `${pct.toFixed(0)}%`;
+        });
+      }
+
+      function renderBlockList() {
+        const box = $('blockList'); box.replaceChildren();
+        if (!state.blocked.size) { box.textContent = 'Blocklist empty (simulation only — no real firewall rule is created).'; return; }
+        box.append(`Blocked (${state.dropped} dropped):`);
+        for (const ip of state.blocked) box.append(h('button', { type: 'button', class: 'chip blocked', title: 'Click to unblock', onclick: () => unblockIp(ip), text: `${maskIp(ip)} ✕` }));
+      }
+      function blockIp(ip) {
+        if (!ip) return;
+        if (ip === '192.168.1.1') { toast('Refusing to block the gateway (192.168.1.1).'); return; }
+        state.blocked.add(ip); logAudit('IP_BLOCKED', `${ip} (simulation)`, 'WARNING');
+        modOut('outThreat', `Blocked ${maskIp(ip)} — its frames are now dropped (simulated).`, 'ok'); toast(`Blocked ${maskIp(ip)} (simulation).`); renderBlockList();
+      }
+      function unblockIp(ip) { state.blocked.delete(ip); logAudit('IP_UNBLOCKED', ip); renderBlockList(); modOut('outThreat', `Unblocked ${maskIp(ip)}.`); }
+
+      /* ================= Capture scheduling ================= */
+      let timer = null;
+      function scheduleBurst() {
+        clearTimeout(timer);
+        if (!state.running || state.mode !== 'demo') return;
+        const n = state.attackMode ? rand(3, 8) : rand(1, 2);
+        for (let i = 0; i < n; i++) state.pending.push(generatePacket());
+        scheduleFlush();
+        timer = setTimeout(scheduleBurst, (state.attackMode ? rand(45, 95) : rand(140, 320)) / state.speed);
+      }
+
+      function updateStatusUI() {
+        const live = state.mode === 'live';
+        dom.modeDemoBtn.classList.toggle('active', !live); dom.modeLiveBtn.classList.toggle('active', live); dom.modeLiveBtn.classList.toggle('live', live);
+        dom.navModePill.textContent = live ? 'Live Secured' : 'Demo Mode'; dom.navModePill.className = `pill ${live ? 'live' : ''}`;
+        dom.monitorModePill.textContent = live ? 'Live NIC Mode: Real Traffic' : 'Demo Mode: Simulated Traffic'; dom.monitorModePill.className = `pill ${live ? 'live' : ''}`;
+        dom.ifaceSelect.disabled = !live || !state.authenticated; dom.bpfInput.disabled = !live || !state.authenticated;
+        dom.btnAttack.disabled = live; $('speedSelect').disabled = live;
+        dom.statusDot.classList.toggle('paused', !state.running);
+        dom.statusText.textContent = state.running ? (state.attackMode && !live ? 'ALERT SPIKE (eth0-sim)' : `CAPTURING (${live ? (dom.ifaceSelect.value || 'nic') : 'eth0-sim'})`) : 'PAUSED';
+        dom.btnStart.disabled = state.running; dom.btnPause.disabled = !state.running;
+        $('modCapStat').textContent = state.running ? 'CAPTURING' : 'PAUSED';
+        $('btnModToggleCap').textContent = state.running ? 'Pause Capture' : 'Start Capture';
+        const ba = $('btnModAttack');
+        ba.classList.toggle('active', state.attackMode); ba.textContent = state.attackMode ? 'Stop Attack Sim' : 'Simulate Attack'; ba.disabled = live;
+        dom.btnAttack.classList.toggle('active', state.attackMode); dom.btnAttack.textContent = state.attackMode ? 'Stop Attack Sim' : 'Simulate Attack';
+        dom.statAlertMode.textContent = state.attackMode ? 'Mode: ACTIVE ATTACK' : (live ? 'Mode: Live Monitor' : 'Mode: Baseline Monitor');
+      }
+
+      function resetTelemetry() {
+        state.packets = []; state.pending = []; state.packetCounter = 0; state.totalBytes = 0; state.secPkts = 0; state.secBytes = 0; state.peakPps = 0; state.dropped = 0;
+        state.ppsHist.fill(0); PROTOS.forEach((k) => { state.protoCounts[k] = 0; }); state.talkers.clear(); state.selectedId = null; track.clear(); lastAlert.clear();
+        renderTable(); tickSecond();
+      }
+
+      /* ================= Packet drawer ================= */
+      const TCP_BITS = [['CWR', 0x80], ['ECE', 0x40], ['URG', 0x20], ['ACK', 0x10], ['PSH', 0x08], ['RST', 0x04], ['SYN', 0x02], ['FIN', 0x01]];
+      function currentPacket() { return state.packets.find((x) => x.id === state.selectedId) || null; }
+
+      function openPacket(id) {
+        const p = state.packets.find((x) => x.id === id);
+        if (!p) return;
+        state.selectedId = id;
+        for (const r of dom.tbody.children) r.classList.toggle('selected', Number(r.dataset.id) === id);
+        const sIp = maskIp(p.srcIp), dIp = maskIp(p.dstIp);
+        const sScope = isPrivateIp(p.srcIp) ? 'LAN (Private)' : 'WAN (External)', dScope = isPrivateIp(p.dstIp) ? 'LAN (Private)' : 'WAN (External)';
+        const tcpLike = ['TCP', 'HTTP', 'HTTPS'].includes(p.protocol);
+        const bits = tcpLike ? `<div class="flagbits">${TCP_BITS.map(([n, m]) => `<span class="${p.flagByte & m ? 'on' : ''}">${n}=${p.flagByte & m ? 1 : 0}</span>`).join('')}</div>` : '';
+        const ascii = state.privacyMask ? '[masked]' : esc(p.payloadHint || '—');
+        const verdict = p.suspicious ? `<span class="verdict-bad">SUSPICIOUS${p.tag ? ' — ' + esc(p.tag) : ''}</span>` : '<span class="verdict-ok">No heuristic matched</span>';
+        dom.modalTitle.textContent = `Packet #${p.id} — ${p.protocol} (${p.length}B)`;
+        dom.modalBody.innerHTML = `
+          <div class="layer"><div class="layer-head">Verdict</div><dl class="kv"><dt>Threat check</dt><dd>${verdict}</dd><dt>Payload hint</dt><dd>${ascii}</dd></dl></div>
+          <div class="layer"><div class="layer-head">Layer 2 :: Ethernet II</div><dl class="kv">
+            <dt>Timestamp</dt><dd>${esc(p.timestamp)}</dd><dt>Source MAC</dt><dd>${esc(maskMac(p.srcMac))}</dd>
+            <dt>Dest MAC</dt><dd>${esc(maskMac(p.dstMac))}</dd><dt>EtherType</dt><dd>${p.protocol === 'ARP' ? '0x0806 (ARP)' : '0x0800 (IPv4)'}</dd></dl></div>
+          <div class="layer"><div class="layer-head">Layer 3 :: IPv4 / Routing</div><dl class="kv">
+            <dt>Source IP</dt><dd>${esc(sIp)} [${sScope}]</dd><dt>Dest IP</dt><dd>${esc(dIp)} [${dScope}]</dd>
+            <dt>TTL</dt><dd>${esc(p.ttl)}</dd><dt>IP ID</dt><dd>0x${esc((p.ipId || 0).toString(16).padStart(4, '0'))}</dd></dl></div>
+          <div class="layer"><div class="layer-head">Layer 4+ :: ${esc(p.protocol)}</div><dl class="kv">
+            <dt>Ports</dt><dd>${esc(p.srcPort ?? 'N/A')} → ${esc(p.dstPort ?? 'N/A')}</dd>
+            <dt>Flags</dt><dd>[${esc(p.flags)}]</dd>
+            ${tcpLike ? `<dt>Seq / Ack</dt><dd>${esc(p.seq)} / ${esc(p.ack)}</dd>` : ''}
+            <dt>Summary</dt><dd>${esc(maskInfo(p.info))}</dd></dl>${bits}</div>
+          <div class="layer"><div class="layer-head">Raw Hex Dump (${(p.rawBytes || []).length}B preview${state.privacyMask ? ', payload masked' : ''})</div>
+            <div class="hex-dump">${hexDumpHtml(p.rawBytes || [])}</div></div>`;
+        const idx = state.packets.indexOf(p);
+        $('btnPktNewer').disabled = idx <= 0; $('btnPktOlder').disabled = idx < 0 || idx >= state.packets.length - 1;
+        openModal(dom.packetModal, dom.btnCloseModal);
+      }
+      function stepPacket(dir) {
+        const p = currentPacket(); if (!p) return;
+        const next = state.packets[state.packets.indexOf(p) + dir];   // list is newest-first
+        if (next) openPacket(next.id);
+      }
+
+      /* ================= Exports ================= */
+      function exportList() {
+        const only = $('chkFilteredOnly').checked;
+        return state.packets.filter((p) => !only || matchesFilter(p)).slice().reverse();
+      }
+      function exportLogs(fmt) {
+        const src = exportList();
+        if (!src.length) { toast('Nothing to export for the current buffer/filter.'); modOut('outExport', 'No rows to export.', 'bad'); return; }
+        const list = src.map((p) => ({ ...p, srcIp: maskIp(p.srcIp), dstIp: maskIp(p.dstIp), srcMac: maskMac(p.srcMac), dstMac: maskMac(p.dstMac), info: maskInfo(p.info) }));
+        let content, mime, ext;
+        if (fmt === 'json') {
+          content = JSON.stringify(list.map(({ rawBytes, rawHex, flagByte, ...r }) => r), null, 2); mime = 'application/json'; ext = 'json';
+        } else {
+          const cols = ['No', 'Timestamp', 'Source_IP', 'Dest_IP', 'Protocol', 'Src_Port', 'Dst_Port', 'Flags', 'Length', 'Suspicious', 'Info'];
+          const rows = list.map((p) => [p.id, p.timestamp, p.srcIp, p.dstIp, p.protocol, p.srcPort ?? '', p.dstPort ?? '', p.flags, p.length, p.suspicious, p.info].map(safeCsvCell).join(','));
+          content = [cols.map(safeCsvCell).join(','), ...rows].join('\r\n'); mime = 'text/csv;charset=utf-8'; ext = 'csv';
+        }
+        download(new Blob([content], { type: mime }), `packetvision-${stamp()}.${ext}`);
+        logAudit('LOGS_EXPORTED', `Format=${ext.toUpperCase()} Rows=${list.length} Masked=${state.privacyMask} FilteredOnly=${$('chkFilteredOnly').checked}`);
+        toast(`Exported ${list.length} packets (${ext.toUpperCase()}).`); modOut('outExport', `${ext.toUpperCase()} saved — ${list.length} rows${state.privacyMask ? ' (masked)' : ''}.`, 'ok');
+      }
+      function exportPcap() {
+        if (state.privacyMask) { toast('Turn Privacy Mask OFF to export PCAP: binary frames cannot be masked safely.'); modOut('outExport', 'PCAP blocked while Privacy Mask is ON.', 'bad'); return; }
+        const list = exportList();
+        if (!list.length) { toast('Nothing to export.'); modOut('outExport', 'No rows to export.', 'bad'); return; }
+        const frames = list.map((p) => ({ b: Uint8Array.from(p.rawBytes || []), orig: p.length, t: new Date(p.timestamp).getTime() })).filter((f) => f.b.length);
+        const size = 24 + frames.reduce((s, f) => s + 16 + f.b.length, 0), buf = new ArrayBuffer(size), dv = new DataView(buf), u8 = new Uint8Array(buf);
+        dv.setUint32(0, 0xa1b2c3d4, true); dv.setUint16(4, 2, true); dv.setUint16(6, 4, true); dv.setUint32(16, 65535, true); dv.setUint32(20, 1, true);
+        let o = 24;
+        for (const f of frames) {
+          dv.setUint32(o, Math.floor(f.t / 1000), true); dv.setUint32(o + 4, (f.t % 1000) * 1000, true);
+          dv.setUint32(o + 8, f.b.length, true); dv.setUint32(o + 12, Math.max(f.orig, f.b.length), true);
+          u8.set(f.b, o + 16); o += 16 + f.b.length;
+        }
+        download(new Blob([buf], { type: 'application/vnd.tcpdump.pcap' }), `packetvision-${stamp()}.pcap`);
+        logAudit('PCAP_EXPORTED', `Frames=${frames.length}`); toast(`Exported ${frames.length} frames (PCAP).`); modOut('outExport', `PCAP saved — ${frames.length} frames (previews, checksums not computed).`, 'ok');
+      }
+      function exportAlerts() {
+        if (!state.alerts.length) { toast('No alerts to export.'); modOut('outThreat', 'No alerts to export.', 'bad'); return; }
+        const data = state.alerts.map((a) => ({ time: a.timeStr, type: a.type, severity: a.severity, details: maskInfo(a.details), packetId: a.packetId, sourceIp: a.srcIp ? maskIp(a.srcIp) : null }));
+        download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `packetvision-alerts-${stamp()}.json`);
+        logAudit('ALERTS_EXPORTED', `Count=${data.length} Masked=${state.privacyMask}`); modOut('outThreat', `Exported ${data.length} alerts (JSON).`, 'ok');
+      }
+
+      async function copyHex() {
+        const p = currentPacket(); if (!p) return;
+        const text = hexDumpText(p.rawBytes || []);
+        try { await navigator.clipboard.writeText(text); toast(`Hex copied${state.privacyMask ? ' (masked)' : ''}.`); }
+        catch {
+          const ta = h('textarea', { style: 'position:fixed;opacity:0;' }); ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); toast('Hex copied.'); } catch { toast('Copy blocked by the browser.'); }
+          ta.remove();
+        }
+      }
+
+      /* ================= Session lock (PBKDF2) ================= */
+      const lock = { mode: 'unlock', fails: 0, until: 0, tick: null };
+      const LS_LOCK = 'pv_lock_v2';
+      const bytesToHex = (u) => Array.from(u).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const hexToBytes = (s) => Uint8Array.from((s.match(/../g) || []).map((x) => parseInt(x, 16)));
+      const hasCrypto = () => Boolean(window.crypto && window.crypto.subtle);
+      function getLockCfg() { try { const c = JSON.parse(localStorage.getItem(LS_LOCK) || 'null'); return c && c.salt && c.hash ? c : null; } catch { return null; } }
+      async function derive(pin, salt, iter) {
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+        return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256));
+      }
+      function ctEqual(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; }
+
+      function setInert(on) {
+        document.body.classList.toggle('is-locked', on);
+        document.querySelectorAll('body > header, body > main, body > footer').forEach((el) => { el.inert = on; });
+      }
+      function showLock(mode) {
+        lock.mode = mode; dom.lockError.textContent = ''; dom.lockPin.value = ''; dom.lockConfirm.value = '';
+        const setup = mode === 'setup';
+        dom.lockTitle.textContent = setup ? 'Set a console PIN' : 'Console Locked';
+        dom.lockText.textContent = setup ? `Choose a PIN of at least ${MIN_PIN} characters. It is stored only as a salted PBKDF2 hash in this browser.` : 'Enter your PIN to unlock the dashboard.';
+        dom.lockConfirm.hidden = !setup; dom.lockConfirm.required = setup;
+        dom.lockSubmit.textContent = setup ? 'Save PIN & lock' : 'Unlock Console';
+        dom.lockCancel.hidden = !setup; dom.lockReset.hidden = setup;
+        if (!setup) { closeAllModals(); state.locked = true; setInert(true); try { sessionStorage.setItem('pv_locked', '1'); } catch {} }
+        openModal(dom.lockModal, dom.lockPin); throttleUi();
+      }
+      function throttleUi() {
+        clearInterval(lock.tick);
+        const upd = () => {
+          const left = Math.ceil((lock.until - Date.now()) / 1000);
+          if (left > 0) { dom.lockSubmit.disabled = true; dom.lockError.textContent = `Too many attempts. Try again in ${left}s.`; }
+          else { dom.lockSubmit.disabled = false; if (dom.lockError.textContent.startsWith('Too many')) dom.lockError.textContent = ''; clearInterval(lock.tick); }
+        };
+        if (lock.until > Date.now()) { upd(); lock.tick = setInterval(upd, 500); } else dom.lockSubmit.disabled = false;
+      }
+      function lockConsole(reason) {
+        if (state.locked) return;
+        if (!getLockCfg()) { if (reason === 'manual') showLock('setup'); return; }
+        logAudit('CONSOLE_LOCKED', `Reason=${reason}`, 'WARNING'); showLock('unlock');
+      }
+      function unlockConsole() {
+        state.locked = false; setInert(false); try { sessionStorage.removeItem('pv_locked'); } catch {}
+        closeModal(dom.lockModal); state.lastActivity = Date.now(); lock.fails = 0; lock.until = 0;
+        logAudit('CONSOLE_UNLOCKED', 'PIN verified'); toast('Console unlocked.');
+      }
+      async function onLockSubmit(e) {
+        e.preventDefault();
+        if (Date.now() < lock.until) return;
+        if (!hasCrypto()) { dom.lockError.textContent = 'Secure crypto unavailable on this origin (use https:// or localhost).'; return; }
+        const pin = dom.lockPin.value;
+        if (lock.mode === 'setup') {
+          if (pin.length < MIN_PIN) { dom.lockError.textContent = `PIN must be at least ${MIN_PIN} characters.`; return; }
+          if (pin !== dom.lockConfirm.value) { dom.lockError.textContent = 'PINs do not match.'; return; }
+          const salt = crypto.getRandomValues(new Uint8Array(16)), hash = await derive(pin, salt, PBKDF2_ITER);
+          try { localStorage.setItem(LS_LOCK, JSON.stringify({ v: 2, iter: PBKDF2_ITER, salt: bytesToHex(salt), hash: bytesToHex(hash) })); }
+          catch { dom.lockError.textContent = 'Could not store the PIN (storage blocked).'; return; }
+          logAudit('PIN_SET', 'New console PIN configured'); closeModal(dom.lockModal); toast('PIN saved. Locking console.'); lockConsole('manual'); return;
+        }
+        const cfg = getLockCfg(); if (!cfg) { unlockConsole(); return; }
+        const got = await derive(pin, hexToBytes(cfg.salt), cfg.iter || PBKDF2_ITER);
+        if (ctEqual(got, hexToBytes(cfg.hash))) { unlockConsole(); return; }
+        lock.fails += 1; dom.lockPin.value = '';
+        logAudit('LOCK_FAIL', `Invalid unlock attempt #${lock.fails}`, 'WARNING');
+        if (lock.fails >= 3) { lock.until = Date.now() + Math.min(300000, 30000 * 2 ** (lock.fails - 3)); throttleUi(); }
+        else dom.lockError.textContent = `Incorrect PIN (${3 - lock.fails} attempt${3 - lock.fails === 1 ? '' : 's'} before cooldown).`;
+      }
+      function resetLock() {
+        if (!window.confirm('This erases the PIN AND wipes all captured data on screen. Continue?')) return;
+        try { localStorage.removeItem(LS_LOCK); } catch {}
+        state.alerts = []; resetTelemetry(); renderAlerts(); updateRisk();
+        lock.fails = 0; lock.until = 0; logAudit('LOCK_RESET', 'PIN erased and buffers wiped', 'WARNING'); unlockConsole(); toast('Lock reset. Data wiped.');
+      }
+
+      /* ================= Live backend (server.py) ================= */
+      const backend = {
+        async check() {
+          if (location.protocol === 'file:') return false;
+          try {
+            const r = await fetch('/api/session', { credentials: 'same-origin' }); if (!r.ok) return false;
+            const d = await r.json();
+            state.backendAvailable = Boolean(d.backendAvailable); state.authenticated = Boolean(d.authenticated);
+            state.csrfToken = typeof d.csrfToken === 'string' ? d.csrfToken.slice(0, 256) : ''; return state.backendAvailable;
+          } catch { return false; }
+        },
+        async switchLive() {
+          if (!state.backendAvailable) { toast('Single-file mode active. Run optional server.py for real NIC capture.'); return; }
+          if (!state.authenticated) { dom.authErrorMsg.textContent = ''; openModal(dom.authModal, dom.authTokenInput); return; }
+          clearTimeout(timer); state.mode = 'live'; state.attackMode = false; resetTelemetry();
+          try {
+            const r = await fetch('/api/interfaces', { credentials: 'same-origin' });
+            if (r.ok) {
+              const d = await r.json();
+              dom.ifaceSelect.replaceChildren(h('option', { value: '', text: 'Default Interface' }), ...((d.interfaces || []).slice(0, 32).map((i) => h('option', { value: stripCtl(i.name, 40), text: stripCtl(i.label || i.name, 60) }))));
+              state.running = Boolean(d.status && d.status.running);
+            }
+          } catch { toast('Could not list interfaces.'); }
+          if (!state.ws) {
+            const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`);
+            state.ws = ws;
+            ws.onmessage = (ev) => {
+              if (state.mode !== 'live' || typeof ev.data !== 'string' || ev.data.length > MAX_WS_BYTES) { state.rejectedFrames++; return; }
+              if (++state.liveSecCount > MAX_LIVE_PPS) { state.rejectedFrames++; return; }
+              let m; try { m = JSON.parse(ev.data); } catch { state.rejectedFrames++; return; }
+              if (!m || m.type !== 'packet') return;
+              const p = normalizePacket(m.packet);
+              if (!p) { state.rejectedFrames++; return; }
+              state.packetCounter += 1; p.id = state.packetCounter;
+              state.pending.push(p); scheduleFlush();
+              if (Array.isArray(m.alerts)) { m.alerts.slice(0, 5).forEach((al) => pushAlert(`${stripCtl(al.type, 50)} (server)`, String(al.severity), stripCtl(al.details, 200), p.id, p.srcIp)); commitAlerts(); }
+            };
+            ws.onclose = () => { state.ws = null; if (state.mode === 'live') toast('Live connection closed.'); };
+            ws.onerror = () => toast('Live connection error.');
+          }
+          updateStatusUI(); toast('Connected to Secured Live NIC mode.');
+        },
+        async post(path, body) {
+          const headers = { 'X-CSRF-Token': state.csrfToken }; if (body) headers['Content-Type'] = 'application/json';
+          return fetch(path, { method: 'POST', credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined });
+        },
+        async startLive() {
+          const bpf = dom.bpfInput.value.trim();
+          if (bpf && !/^[A-Za-z0-9 .:\/()!&|=<>\-_\[\]]{0,100}$/.test(bpf)) { toast('BPF filter contains unsupported characters.'); return; }
+          try {
+            const r = await this.post('/api/capture/start', { iface: stripCtl(dom.ifaceSelect.value, 40), bpf }); const d = await r.json();
+            if (!r.ok || !d.ok) { toast(stripCtl(d.message || d.error || 'Start failed', 100)); state.running = false; } else { state.running = true; toast('Live NIC capture started.'); }
+          } catch { toast('Start request failed.'); state.running = false; }
+          updateStatusUI();
+        },
+        async stopLive() { try { await this.post('/api/capture/stop'); } catch {} state.running = false; updateStatusUI(); toast('Live capture paused.'); }
+      };
+
+      /* ================= Architecture explorer ================= */
+      const arch = (() => {
+        const ZONES = [
+          { id: 'sensor', title: 'Sensor host', sub: 'privileged · localhost-bound · server.py', cls: 'warn', nodes: [
+            { id: 'nic', n: 'Network interface', s: 'Promiscuous LAN/WAN frames from the host NIC.', does: 'Delivers every frame the NIC sees (needs CAP_NET_RAW or root).', io: 'Wire → raw Ethernet frames.', ctl: 'Open the socket, then drop privileges. Only whitelisted interface names are accepted from the UI.', fail: 'No frames; dashboard stays in Demo mode.', metric: () => `mode: ${state.mode}` },
+            { id: 'cap', n: 'Packet capture', s: 'libpcap / Scapy with timestamps and BPF.', does: 'Applies a BPF filter in the kernel and timestamps each frame.', io: 'Raw frames → timestamped frames.', ctl: 'BPF string is length-limited and character-whitelisted before it reaches libpcap.', fail: 'Drops frames when overloaded and reports the drop counter.', metric: () => `${state.lastPps} pps` },
+            { id: 'dec', n: 'Parser / decoder', s: 'L2–L7 headers, ports, flags, hex payload.', does: 'Decodes Ethernet, IPv4, TCP/UDP, ICMP, DNS, HTTP/TLS, ARP.', io: 'Frames → JSON packet records.', ctl: 'Strict bounds checks; payload is hex-encoded and never executed or interpreted as markup.', fail: 'Malformed frames become “unknown” records instead of crashing the sensor.', metric: () => `${state.packetCounter.toLocaleString()} decoded` }
+          ] },
+          { id: 'engine', title: 'Analysis engine', sub: 'detection · scoring · retention', cls: 'cyan', nodes: [
+            { id: 'det', n: 'Detectors', s: 'Port scan, SYN flood, DNS entropy, ICMP size.', does: 'Sliding-window counters per source IP with per-rule cooldowns.', io: 'Packet records → alert events.', ctl: 'Thresholds scale with the Sensitivity setting; cooldown prevents alert storms.', fail: 'A detector error is isolated; other rules keep running.', metric: () => `${state.alerts.length} alerts` },
+            { id: 'risk', n: 'Risk scorer', s: '30-second weighted score from 0 to 100.', does: 'High = 25, Medium = 12, Low = 1, each decaying linearly to zero in 30 s.', io: 'Alerts → LOW / ELEVATED / CRITICAL.', ctl: 'Score is derived, never user-set; it falls back to LOW when traffic calms.', fail: 'Stale alerts age out automatically.', metric: () => `risk ${riskScore()}/100` },
+            { id: 'buf', n: 'Ring buffer', s: 'Last 1,000 frames kept in memory.', does: 'Newest-first buffer used by the table, drawer, charts and exports.', io: 'Records → bounded history.', ctl: 'Hard cap prevents memory growth; Clear and lock-reset wipe it.', fail: 'Oldest frames are evicted silently.', metric: () => `${state.packets.length}/${MAX_BUF}` }
+          ] },
+          { id: 'ui', title: 'Browser dashboard', sub: 'untrusted-input boundary', cls: '', nodes: [
+            { id: 'ch', n: 'Secure channel', s: 'Token auth, CSRF, same-origin WebSocket.', does: 'Carries frames from server.py to the page.', io: 'JSON text → validated packet objects.', ctl: 'Every frame is schema-checked, size-capped (64 KB) and rate-capped before use; bad frames are counted and dropped.', fail: 'Connection loss returns the UI to a safe idle state.', metric: () => `${state.rejectedFrames} rejected` },
+            { id: 'ren', n: 'Batch renderer', s: 'requestAnimationFrame batching, 100 DOM rows.', does: 'Coalesces bursts into one paint and caps the table at 100 rows.', io: 'Packet objects → DOM rows.', ctl: 'Rows are built with textContent only; the CSP blocks inline handlers and foreign scripts.', fail: 'Under flood it keeps the newest rows and skips paints.', metric: () => `${$('visibleRowCount') ? $('visibleRowCount').textContent : '0'} rows` },
+            { id: 'view', n: 'Views & exports', s: 'Table, DPI drawer, charts, CSV / JSON / PCAP.', does: 'Presents data and produces downloads.', io: 'Buffer → screen and files.', ctl: 'Privacy Mask applies to every view and export; CSV cells are formula-escaped; PCAP is refused while masking is on.', fail: 'Empty buffer exports nothing and says so.', metric: () => `${exportList().length} exportable` }
+          ] }
+        ];
+        const THREATS = [
+          ['Hostile packet payload (XSS)', 'textContent / entity escaping on every field; CSP script hash; no inline handlers.', 'Browser', 'here'],
+          ['Malformed or oversized WebSocket frame', 'Schema whitelist, 64 KB size cap, 600 frames/s cap, rejected-frame counter.', 'Browser', 'here'],
+          ['CSV formula injection', 'Cells starting with = + - @ | % tab or CR are prefixed with an apostrophe.', 'Export', 'here'],
+          ['Sensitive data in screenshots and exports', 'Privacy Mask on table, drawer, hex, charts, CSV/JSON; PCAP blocked while masked.', 'Browser', 'here'],
+          ['Unattended screen', 'Salted PBKDF2 PIN (150k rounds), attempt cooldown, 5-minute idle auto-lock.', 'Browser', 'here'],
+          ['Third-party script tampering', 'CSP allows only this page’s hashed script plus cdnjs; add an SRI hash to the Chart.js tag.', 'Browser', 'here'],
+          ['Unauthorised live capture', 'Access token, session cookie, CSRF header, Origin check, bind to 127.0.0.1.', 'Server', 'server'],
+          ['Capture privilege abuse', 'Drop root after opening the socket; BPF whitelist; no shell calls.', 'Server', 'server'],
+          ['Cross-site WebSocket hijacking', 'Server must verify the Origin header and the session before upgrading.', 'Server', 'server']
+        ];
+        let tab = 'flow', sel = 'nic', traceTimer = null;
+        const flat = ZONES.flatMap((z) => z.nodes.map((n) => ({ ...n, zone: z })));
+        const nodeEls = new Map(), metricEls = new Map();
+        let detailBox = null, stepEl = null;
+
+        function select(id, fromTrace) {
+          sel = id;
+          nodeEls.forEach((el, k) => el.setAttribute('aria-pressed', String(k === id)));
+          const n = flat.find((x) => x.id === id); if (!n || !detailBox) return;
+          detailBox.replaceChildren(
+            h('h3', null, n.n, h('span', { class: 'tag here', text: n.zone.title })),
+            h('dl', { class: 'arch-detail-grid' },
+              h('div', null, h('dt', { text: 'WHAT IT DOES' }), h('dd', { text: n.does })),
+              h('div', null, h('dt', { text: 'INPUT → OUTPUT' }), h('dd', { text: n.io })),
+              h('div', null, h('dt', { text: 'SECURITY CONTROL' }), h('dd', { text: n.ctl })),
+              h('div', null, h('dt', { text: 'IF IT FAILS' }), h('dd', { text: n.fail }))));
+          if (!fromTrace) stopTrace();
+        }
+        function stopTrace() { clearTimeout(traceTimer); traceTimer = null; nodeEls.forEach((el) => el.classList.remove('trace')); const b = $('archTraceBtn'); if (b) b.textContent = '▶ Trace one packet'; }
+        function trace() {
+          if (traceTimer) { stopTrace(); if (stepEl) stepEl.textContent = ''; return; }
+          let i = 0; $('archTraceBtn').textContent = '■ Stop trace';
+          const step = () => {
+            nodeEls.forEach((el) => el.classList.remove('trace'));
+            if (i >= flat.length) { stopTrace(); stepEl.textContent = 'Done — frame rendered and exportable.'; return; }
+            const n = flat[i]; nodeEls.get(n.id).classList.add('trace'); select(n.id, true);
+            stepEl.textContent = `Step ${i + 1} of ${flat.length}: ${n.n}`; i += 1; traceTimer = setTimeout(step, 1100);
+          };
+          step();
+        }
+        function renderFlow(panel) {
+          nodeEls.clear(); metricEls.clear();
+          const board = h('div', { class: 'arch-board' });
+          for (const z of ZONES) {
+            const zone = h('div', { class: `arch-zone ${z.cls}` }, h('div', { class: 'arch-zone-head' }, h('strong', { text: z.title }), h('span', { text: z.sub })));
+            z.nodes.forEach((n, i) => {
+              const m = h('span', { class: 'metric', text: '' }); metricEls.set(n.id, m);
+              const b = h('button', { type: 'button', class: 'arch-node', 'aria-pressed': 'false', onclick: () => select(n.id) }, h('b', { text: n.n }), h('small', { text: n.s }), m);
+              nodeEls.set(n.id, b); zone.append(b);
+              if (i < z.nodes.length - 1) zone.append(h('div', { class: 'arch-link', 'aria-hidden': 'true', text: '↓' }));
+            });
+            board.append(zone);
+          }
+          detailBox = h('div', { class: 'arch-detail', 'aria-live': 'polite' });
+          stepEl = h('span', { class: 'arch-step' });
+          panel.replaceChildren(board, detailBox, h('div', { class: 'arch-tools' }, h('button', { type: 'button', class: 'btn btn-secondary btn-sm', id: 'archTraceBtn', onclick: trace, text: '▶ Trace one packet' }), stepEl));
+          select(sel, true); refresh();
+        }
+        function renderTrust(panel) {
+          const rows = THREATS.map(([t, c, w, k]) => h('tr', null, h('td', { text: t }), h('td', { text: c }), h('td', { text: w }), h('td', null, h('span', { class: `tag ${k}`, text: k === 'here' ? 'In this file' : 'Needs server.py' }))));
+          panel.replaceChildren(h('div', { class: 'arch-table-wrap' }, h('table', { class: 'arch-table' }, h('thead', null, h('tr', null, ['Threat', 'Control', 'Layer', 'Status'].map((x) => h('th', { text: x })))), h('tbody', null, rows))));
+        }
+        function renderRules(panel) {
+          const k = SENS[state.sensitivity];
+          const R = [
+            ['SYN flood', 'High', `≥ ${Math.ceil(RULES.synLimit * k)} SYN (no ACK) from one source in ${RULES.synWindow / 1000}s`, state.ruleHits.SYN_FLOOD],
+            ['Port scan', 'High', `≥ ${Math.ceil(RULES.scanLimit * k)} distinct destination ports in ${RULES.scanWindow / 1000}s`, state.ruleHits.PORT_SCAN],
+            ['Suspicious DNS', 'Medium', 'Label entropy over the threshold plus digits, a risky TLD, or a very long label', state.ruleHits.SUSPICIOUS_DNS],
+            ['Large ICMP', 'Medium', `ICMP frame over ${Math.round(RULES.icmpBytes * k)} bytes`, state.ruleHits.LARGE_ICMP]
+          ];
+          panel.replaceChildren(h('div', { class: 'arch-table-wrap' }, h('table', { class: 'arch-table' }, h('thead', null, h('tr', null, ['Rule', 'Severity', `Trigger (sensitivity: ${state.sensitivity})`, 'Fired'].map((x) => h('th', { text: x })))), h('tbody', null, R.map((r) => h('tr', null, h('td', { text: r[0] }), h('td', { text: r[1] }), h('td', { text: r[2] }), h('td', { text: String(r[3]) })))))), h('p', { class: 'section-sub', style: 'margin-top:12px;', text: 'Change sensitivity in the Threat Detection card. Each rule has a 6-second cooldown per source so one attacker cannot flood the alert feed.' }));
+        }
+        function render() {
+          stopTrace(); const panel = $('archPanel');
+          document.querySelectorAll('[data-arch-tab]').forEach((b) => { const on = b.dataset.archTab === tab; b.setAttribute('aria-selected', String(on)); if (on) panel.setAttribute('aria-labelledby', b.id); });
+          if (tab === 'flow') renderFlow(panel); else if (tab === 'trust') renderTrust(panel); else renderRules(panel);
+        }
+        function refresh() { if (tab === 'flow') flat.forEach((n) => { const m = metricEls.get(n.id); if (m) m.textContent = n.metric(); }); else if (tab === 'rules') renderRules($('archPanel')); }
+        function init() {
+          document.querySelectorAll('[data-arch-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.archTab; render(); }));
+          document.querySelector('.arch-tabs').addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            const ids = ['flow', 'trust', 'rules'], i = (ids.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : 2)) % 3; tab = ids[i]; render(); document.querySelector(`[data-arch-tab="${tab}"]`).focus();
+          });
+          render();
+        }
+        return { init, refresh };
+      })();
+
+      /* ================= Hero ================= */
+      function initHero() {
+        const c = $('heroCanvas'), ctx = c.getContext('2d'), nodes = [];
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const resize = () => {
+          c.width = c.offsetWidth; c.height = c.offsetHeight; nodes.length = 0;
+          for (let i = 0; i < Math.min(38, Math.max(16, Math.floor(c.width / 34))); i++) nodes.push({ x: Math.random() * c.width, y: Math.random() * c.height, vx: (Math.random() - 0.5) * 0.5, vy: -0.25 - Math.random() * 0.5, r: 1.5 + Math.random() * 2 });
+          if (reduce) draw();
+        };
+        const draw = () => {
+          ctx.clearRect(0, 0, c.width, c.height);
+          const col = charts.accentColor(), col2 = charts.accent2Color();
+          nodes.forEach((a, i) => {
+            if (!reduce) { a.x += a.vx; a.y += a.vy; if (a.y < -10) { a.y = c.height + 10; a.x = Math.random() * c.width; } if (a.x < -10 || a.x > c.width + 10) a.vx *= -1; }
+            ctx.fillStyle = i % 2 ? col : col2; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+            for (let j = i + 1; j < nodes.length; j++) { const b = nodes[j], d2 = (a.x - b.x) ** 2 + (a.y - b.y) ** 2; if (d2 < 14000) { ctx.strokeStyle = `rgba(148,163,184,${0.18 * (1 - d2 / 14000)})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
+          });
+        };
+        const loop = () => { draw(); requestAnimationFrame(loop); };
+        resize(); if (!reduce) loop(); window.addEventListener('resize', resize, { passive: true });
+      }
+
+      /* ================= Security Shield / snapshot modals ================= */
+      function openShield() {
+        $('secModalTitle').textContent = 'PacketVision Security Shield';
+        const cfg = getLockCfg(), csp = Boolean(document.querySelector('meta[http-equiv="Content-Security-Policy"]'));
+        const row = (k, v) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`;
+        const logRows = state.auditLog.map((ev) => `<div style="color:${ev.level === 'WARNING' ? 'var(--warn)' : 'var(--text-secondary)'};">[${esc(ev.time)}] <strong style="color:var(--accent-2);">${esc(ev.event)}</strong> ${esc(ev.detail)}</div>`).join('') || '<div>No events yet.</div>';
+        dom.secBody.innerHTML = `
+          <div class="layer"><div class="layer-head">Active Defensive Controls</div><dl class="kv">
+            ${row('Content-Security-Policy', csp ? 'Active — hashed script, no inline handlers, no eval, connect limited to this origin' : 'MISSING')}
+            ${row('Secure context', window.isSecureContext ? 'Yes (crypto available)' : 'No — PIN lock disabled until https:// or localhost')}
+            ${row('Untrusted frame validation', `Schema whitelist + 64 KB / ${MAX_LIVE_PPS} per sec caps (${state.rejectedFrames} rejected)`)}
+            ${row('Output encoding', 'textContent / entity escaping everywhere')}
+            ${row('CSV guard', 'Formula characters neutralized (= + - @ | % tab CR)')}
+            ${row('Privacy Mask', state.privacyMask ? 'ENABLED (WAN IPs, MACs, payload bytes, charts, exports)' : 'OFF')}
+            ${row('Session lock', cfg ? 'PIN set — PBKDF2-SHA256, 150k rounds, 5-min idle lock' : 'No PIN yet — press Lock to set one')}
+            ${row('Blocklist (simulated)', `${state.blocked.size} IP(s), ${state.dropped} frames dropped`)}
+          </dl></div>
+          <div class="layer"><div class="layer-head">Honest limits</div><div style="padding:10px 12px;font-size:0.8rem;color:var(--text-secondary);">The PIN lock is a screen guard stored in this browser, not server-side authentication. Real protection for live capture comes from server.py: token auth, CSRF, Origin checks, and localhost binding.</div></div>
+          <div class="layer"><div class="layer-head">Security Audit Log</div><div class="audit-log">${logRows}</div></div>`;
+        openModal(dom.secModal, dom.btnCloseSecModal);
+      }
+      function openSnapshot() {
+        $('secModalTitle').textContent = 'Live Traffic Analytics Snapshot';
+        const top = Array.from(state.talkers.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const totalP = Math.max(1, PROTOS.reduce((s, k) => s + state.protoCounts[k], 0));
+        const protoRows = PROTOS.map((k) => `<dt>${k}</dt><dd>${state.protoCounts[k]} packets (${((state.protoCounts[k] / totalP) * 100).toFixed(1)}%)</dd>`).join('');
+        const talkRows = top.length ? top.map(([ip, cnt]) => `<dt>${esc(maskIp(ip))}</dt><dd>${cnt} packets</dd>`).join('') : '<dt>Status</dt><dd>No talkers recorded yet</dd>';
+        const r = updateRisk();
+        dom.secBody.innerHTML = `
+          <div class="layer"><div class="layer-head">Live Traffic Snapshot</div><dl class="kv">
+            <dt>Total Captured</dt><dd>${state.packetCounter.toLocaleString()} packets (${(state.totalBytes / 1024).toFixed(1)} KB)</dd>
+            <dt>Peak Throughput</dt><dd>${state.peakPps} packets/sec</dd><dt>Active Alerts</dt><dd>${state.alerts.length}</dd>
+            <dt>Risk</dt><dd>${r.score}/100 (${r.level})</dd></dl></div>
+          <div class="layer"><div class="layer-head">Protocol Breakdown</div><dl class="kv">${protoRows}</dl></div>
+          <div class="layer"><div class="layer-head">Top 5 Talkers</div><dl class="kv">${talkRows}</dl></div>`;
+        openModal(dom.secModal, dom.btnCloseSecModal);
+      }
+
+      /* ================= Events ================= */
+      function setProtoFilter(proto) {
+        state.filterProto = proto; dom.protoFilter.value = proto;
+        document.querySelectorAll('[data-mod-proto]').forEach((b) => b.classList.toggle('active', b.dataset.modProto === proto));
+        $('modProtoStat').textContent = `Filter: ${proto}`; renderTable();
+      }
+      function setChip(chip) {
+        state.quickChip = chip;
+        document.querySelectorAll('[data-chip]').forEach((b) => b.classList.toggle('active', b.dataset.chip === chip)); renderTable();
+      }
+      function toggleAttack() {
+        if (state.mode === 'live') return;
+        state.attackMode = !state.attackMode;
+        dom.btnAttack.setAttribute('aria-pressed', String(state.attackMode));
+        if (state.attackMode) {
+          if (!state.running) { state.running = true; }
+          scheduleBurst(); pushAlert('Attack Simulation Started', 'High', 'Injecting SYN flood, port scan, suspicious DNS, and oversized ICMP'); commitAlerts();
+          logAudit('ATTACK_SIM_ON', 'High-rate anomaly injection started', 'WARNING'); modOut('outThreat', 'Attack simulation running — watch the risk meter.', 'bad');
+        } else { logAudit('ATTACK_SIM_OFF', 'Returned to baseline'); modOut('outThreat', 'Attack simulation stopped. Risk decays within 30 s.', 'ok'); }
+        updateStatusUI(); updateRisk();
+      }
+
+      function bindEvents() {
+        try { const saved = localStorage.getItem('pv_theme'); if (THEMES.includes(saved)) { document.documentElement.setAttribute('data-theme', saved); dom.themeSelect.value = saved; } } catch {}
+        dom.themeSelect.addEventListener('change', (e) => {
+          if (!THEMES.includes(e.target.value)) return;
+          document.documentElement.setAttribute('data-theme', e.target.value);
+          try { localStorage.setItem('pv_theme', e.target.value); } catch {}
+          charts.update(); logAudit('THEME_CHANGED', `Theme=${e.target.value}`);
+          toast(`Theme switched to ${e.target.options[e.target.selectedIndex].text.replace('Theme: ', '')}`);
+        });
+
+        const secs = Array.from(document.querySelectorAll('main > section[id]')), links = Array.from(dom.navLinks.querySelectorAll('a'));
+        window.addEventListener('scroll', () => {
+          dom.navbar.classList.toggle('scrolled', window.scrollY > 12);
+          const y = window.scrollY + 140;
+          secs.forEach((s) => { if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${s.id}`)); });
+        }, { passive: true });
+        dom.navToggle.addEventListener('click', () => { const o = dom.navLinks.classList.toggle('open'); dom.navToggle.setAttribute('aria-expanded', String(o)); });
+        dom.navLinks.addEventListener('click', (e) => { if (e.target.tagName === 'A') dom.navLinks.classList.remove('open'); });
+
+        // Lock + idle guard
+        dom.btnLock.addEventListener('click', () => { if (!hasCrypto()) { toast('PIN lock needs a secure context (https:// or localhost).'); return; } lockConsole('manual'); });
+        dom.lockForm.addEventListener('submit', onLockSubmit);
+        dom.lockCancel.addEventListener('click', () => closeModal(dom.lockModal));
+        dom.lockReset.addEventListener('click', resetLock);
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { state.lastActivity = Date.now(); }, { passive: true }));
+        setInterval(() => { if (!state.locked && getLockCfg() && Date.now() - state.lastActivity > IDLE_LOCK_MS) lockConsole('idle'); }, 5000);
+
+        dom.modeDemoBtn.addEventListener('click', () => {
+          if (state.mode === 'demo') return;
+          if (state.ws) { state.ws.close(); state.ws = null; }
+          state.mode = 'demo'; state.running = true; resetTelemetry();
+          for (let i = 0; i < 16; i++) state.pending.push(generatePacket());
+          flushPending(); updateStatusUI(); scheduleBurst();
+        });
+        dom.modeLiveBtn.addEventListener('click', () => backend.switchLive());
+
+        dom.btnPrivacy.addEventListener('click', () => {
+          state.privacyMask = !state.privacyMask;
+          dom.btnPrivacy.classList.toggle('active', state.privacyMask); dom.btnPrivacy.setAttribute('aria-pressed', String(state.privacyMask));
+          dom.btnPrivacy.textContent = `Privacy Mask: ${state.privacyMask ? 'ON' : 'OFF'}`;
+          renderTable(); renderAlerts(); renderBlockList(); charts.update();
+          if (dom.packetModal.classList.contains('open') && state.selectedId != null) openPacket(state.selectedId);
+          logAudit('PRIVACY_MASK', `Enabled=${state.privacyMask}`); toast(`Privacy Mask ${state.privacyMask ? 'enabled' : 'disabled'}.`);
+        });
+        dom.btnShield.addEventListener('click', openShield);
+
+        dom.btnStart.addEventListener('click', () => {
+          if (state.mode === 'live') backend.startLive();
+          else if (!state.running) { state.running = true; updateStatusUI(); scheduleBurst(); logAudit('CAPTURE_START', 'Demo sensor resumed'); }
+        });
+        dom.btnPause.addEventListener('click', () => {
+          if (state.mode === 'live') backend.stopLive();
+          else { state.running = false; clearTimeout(timer); updateStatusUI(); logAudit('CAPTURE_PAUSE', 'Demo sensor paused'); }
+        });
+        dom.btnClear.addEventListener('click', () => { resetTelemetry(); logAudit('BUFFER_CLEAR', 'Telemetry reset'); toast('Buffer cleared.'); });
+        dom.btnAttack.addEventListener('click', toggleAttack);
+        dom.btnClearAlerts.addEventListener('click', () => { state.alerts = []; renderAlerts(); updateRisk(); });
+
+        document.querySelectorAll('[data-chip]').forEach((btn) => btn.addEventListener('click', () => setChip(btn.dataset.chip)));
+        dom.protoFilter.addEventListener('change', (e) => { if (e.target.value === 'ALL' || PROTOS.includes(e.target.value)) setProtoFilter(e.target.value); });
+        dom.searchFilter.addEventListener('input', (e) => { state.filterQuery = sanitizeInput(e.target.value).trim().toLowerCase(); renderTable(); });
+
+        dom.tbody.addEventListener('click', (e) => { const r = e.target.closest('tr[data-id]'); if (r) openPacket(Number(r.dataset.id)); });
+        dom.tbody.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { const r = e.target.closest('tr[data-id]'); if (r) { e.preventDefault(); openPacket(Number(r.dataset.id)); } } });
+        dom.btnCloseModal.addEventListener('click', () => closeModal(dom.packetModal));
+        dom.btnCloseSecModal.addEventListener('click', () => closeModal(dom.secModal));
+        dom.btnCloseAuthModal.addEventListener('click', () => closeModal(dom.authModal));
+        $('btnPktNewer').addEventListener('click', () => stepPacket(-1));
+        $('btnPktOlder').addEventListener('click', () => stepPacket(1));
+        $('btnCopyHex').addEventListener('click', copyHex);
+        $('btnBlockIp').addEventListener('click', () => { const p = currentPacket(); if (p) blockIp(p.srcIp); });
+        [dom.packetModal, dom.secModal, dom.authModal].forEach((m) => m.addEventListener('mousedown', (e) => { if (e.target === m) closeModal(m); }));
+
+        document.addEventListener('keydown', (e) => {
+          if (state.locked) { trapTab(e); return; }
+          if (e.key === 'Escape') { closeAllModals(); return; }
+          if (dom.packetModal.classList.contains('open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); stepPacket(e.key === 'ArrowLeft' ? -1 : 1); return; }
+          trapTab(e);
+        });
+
+        dom.authForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const token = dom.authTokenInput.value.trim(); dom.authTokenInput.value = '';
+          try {
+            const r = await fetch('/api/auth', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+            const d = await r.json();
+            if (!r.ok || !d.authenticated) { dom.authErrorMsg.textContent = stripCtl(r.status === 429 ? 'Too many attempts. Wait and retry.' : (d.error || 'Auth failed'), 80); logAudit('AUTH_FAIL', `HTTP ${r.status}`, 'WARNING'); return; }
+            state.authenticated = true; state.csrfToken = String(d.csrfToken || '').slice(0, 256); closeModal(dom.authModal); logAudit('AUTH_OK', 'Live server token accepted'); backend.switchLive();
+          } catch { dom.authErrorMsg.textContent = 'Server unreachable.'; }
+        });
+
+        $('btnExportCsv').addEventListener('click', () => exportLogs('csv'));
+        $('btnExportJson').addEventListener('click', () => exportLogs('json'));
+        $('btnExportPcap').addEventListener('click', exportPcap);
+        $('btnQuickCsv').addEventListener('click', () => exportLogs('csv'));
+        $('btnQuickJson').addEventListener('click', () => exportLogs('json'));
+        $('btnExportAlerts').addEventListener('click', exportAlerts);
+
+        // Feature modules
+        $('btnModToggleCap').addEventListener('click', () => {
+          state.running ? dom.btnPause.click() : dom.btnStart.click();
+          modOut('outCap', state.running ? 'Capture resumed.' : 'Capture paused.', state.running ? 'ok' : 'bad');
+        });
+        $('btnModJumpStream').addEventListener('click', () => { $('monitor').scrollIntoView({ behavior: 'smooth' }); modOut('outCap', 'Jumped to the live stream.'); });
+        $('speedSelect').addEventListener('change', (e) => {
+          const v = Number(e.target.value); state.speed = [0.5, 1, 2, 4].includes(v) ? v : 1;
+          if (state.running) scheduleBurst(); modOut('outCap', `Capture speed set to ${state.speed}x.`, 'ok'); logAudit('SPEED_CHANGED', `${state.speed}x`);
+        });
+        $('btnModInspectLatest').addEventListener('click', () => {
+          if (!state.packets.length) { modOut('outDpi', 'No packets captured yet.', 'bad'); return; }
+          openPacket(state.packets[0].id); modOut('outDpi', `Inspecting latest frame #${state.packets[0].id}.`, 'ok');
+        });
+        $('btnModInspectThreat').addEventListener('click', () => {
+          const t = state.packets.find((p) => p.suspicious);
+          if (!t) { modOut('outDpi', 'No suspicious frame yet — try Simulate Attack.', 'bad'); return; }
+          openPacket(t.id); modOut('outDpi', `Inspecting threat frame #${t.id}.`, 'ok');
+        });
+        $('btnModInspectSelected').addEventListener('click', () => {
+          if (state.selectedId == null || !currentPacket()) { modOut('outDpi', 'Click a row in the stream first.', 'bad'); return; }
+          openPacket(state.selectedId); modOut('outDpi', `Inspecting selected frame #${state.selectedId}.`, 'ok');
+        });
+        document.querySelectorAll('[data-mod-proto]').forEach((btn) => btn.addEventListener('click', () => {
+          setProtoFilter(btn.dataset.modProto); $('tableScroll').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          modOut('outProto', `Stream filtered to ${btn.dataset.modProto}.`, 'ok');
+        }));
+        $('btnModAttack').addEventListener('click', toggleAttack);
+        $('btnModShowThreats').addEventListener('click', () => { setChip('SUSPICIOUS'); $('tableScroll').scrollIntoView({ behavior: 'smooth', block: 'center' }); modOut('outThreat', 'Showing flagged suspicious packets only.', 'ok'); });
+        $('sensSelect').addEventListener('change', (e) => {
+          state.sensitivity = SENS[e.target.value] ? e.target.value : 'normal'; arch.refresh();
+          modOut('outThreat', `Detection sensitivity: ${state.sensitivity}.`, 'ok'); logAudit('SENSITIVITY', state.sensitivity);
+        });
+        $('btnModJumpCharts').addEventListener('click', () => { $('chartsSection').scrollIntoView({ behavior: 'smooth', block: 'center' }); modOut('outViz', 'Jumped to the charts.'); });
+        $('btnModAnalytics').addEventListener('click', () => { openSnapshot(); modOut('outViz', 'Snapshot opened.', 'ok'); });
+        $('btnSavePng').addEventListener('click', () => charts.savePng());
+      }
+
+      async function init() {
+        for (let i = 0; i < 18; i++) state.pending.push(generatePacket());
+        flushPending();
+        pushAlert('Baseline Sensor Online', 'Low', 'PacketVision security engine initialized on eth0-sim');
+        renderAlerts(); renderBlockList();
+        logAudit('SENSOR_BOOT', 'PacketVision initialized');
+        bindEvents(); initHero(); arch.init(); updateStatusUI();
+        window.addEventListener('load', () => charts.init(), { once: true });
+        charts.init(); tickSecond(); setInterval(tickSecond, 1000); scheduleBurst();
+        try { if (getLockCfg() && sessionStorage.getItem('pv_locked') === '1') lockConsole('reload'); } catch {}
+        if (await backend.check() && state.authenticated) await backend.switchLive();
+      }
+
+      document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+    })();
+  </script>
+</body>
+</html>
